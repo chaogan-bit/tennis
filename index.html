@@ -195,7 +195,7 @@ footer button{padding:.83cqh 1.52cqh}
  <button data-shot="4" id="dive" hidden>DIVE</button>
  <div id="face"><button data-shot="3">Drop</button><button data-shot="1">Accuracy</button><button data-shot="2">Lob</button><button data-shot="0">Power</button><button data-shot="5">Safe</button></div></div>
 </div>
-<nav><button id="pad" data-cmd="stats">BL 52129AB6</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
+<nav><button id="pad" data-cmd="stats">BL A2DFC4A2</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
 <aside id="cinema" hidden>
  <div class="ribbon"><span>REPLAY</span><b id="speed"></b></div>
  <section id="caption"><small id="hitter"></small><strong id="strokeName"></strong><span id="outcome"></span></section>
@@ -1157,7 +1157,7 @@ function service(s,i){
  }
  if(s.phase==='ready'){
   if(user?i.press>=0:s.age>(s.rallyMode?.42:.97)){
-   if(user)s.kind=i.press===1?(i.spin>.43?1:2):i.press===2?2:0;
+   if(user)s.kind=i.press===6?1:i.press===1?(i.spin>.43?1:2):i.press===2?2:0;
    s.tossV=(5.68+(random(s)*2-1)*.10)*(.985+.025*freshness(p));
    s.phase='toss';s.age=0;p.hand=1;p.shot=0;s.events.push('toss');
   }
@@ -1180,7 +1180,7 @@ function service(s,i){
  }else if(t<.526)return;
  if(p.z*p.side<BASE+.005||Math.abs(p.x)>HALF+.25){fault(s,'Foot fault');return}
  const q=user?meter(t):s.rallyMode?.82+.14*random(s):.58+.405*random(s);
- const kind=user?(i.press===1?(i.spin>.43?1:2):i.press===2?2:0):s.rallyMode?0:(s.second?2:random(s)>.62?1:0);
+ const kind=user?(i.press===6?1:i.press===1?(i.spin>.43?1:2):i.press===2?2:0):s.rallyMode?0:(s.second?2:random(s)>.62?1:0);
  p.tossY=s.ball.y;
  const out=serve(p,s.box,user?s.aim:(random(s)*2-1)*(s.rallyMode?.56:.92),q,kind,()=>random(s)*2-1,s.court);
  p.tossY=null;
@@ -1204,7 +1204,7 @@ function startShot(s,i){
  }
  a.safe=i.press===5;
  a.precision=i.press===1;
- a.shot=a.safe?0:a.precision?(i.spin>.43?1:0):i.press;a.aimX=i.x;a.aimZ=i.z;
+ a.shot=i.press===6?1:a.safe?0:a.precision?(i.spin>.43?1:0):i.press;a.aimX=i.x;a.aimZ=i.z;
  a.overhead=!!(s.high&&s.high.t>s.age-.02&&i.press===0&&!s.ball.bounces);
  s.meet=a.overhead?s.high:s.normal||s.meet;
  a.hand=a.overhead?1:s.meet.x>=a.x?1:-1;
@@ -2503,7 +2503,15 @@ function director(){
   prior=i;
   return {s,events,rate,progress:sat(time/(frames.length+22)),impact,elapsed:(time-index)/120};
  }
- return {clear,record,play,next,step,togglePause,isPaused:()=>paused,ready:()=>!!clip};
+ function scan(dir,dt){
+  if(!clip)return false;
+  paused=true;
+  const max=Math.max(0,clip.frames.length-1);
+  time=clamp(time+dir*clamp(dt,0,67)*.12*1.35,0,max);
+  prior=Math.min(max,Math.floor(time));
+  return true;
+ }
+ return {clear,record,play,next,step,scan,togglePause,isPaused:()=>paused,ready:()=>!!clip};
 }
 // Close tracking through contact, then a pull-back for the landing.
 // Rotate the view around court centre if the strike came from the far end.
@@ -2797,7 +2805,8 @@ function painter(canvas,fx,bays){
 return {painter};})();
 modules["src/io/controls.mjs"]=(()=>{
 const {clamp,norm}=modules["src/core/constants.mjs"];
-const buttons=['KeyZ','KeyX','KeyC','KeyV'];
+const shotKeys={Space:0,KeyZ:1,KeyQ:5,KeyE:2,KeyX:3,KeyC:4,ControlLeft:6,ControlRight:6};
+const holdKeys=['Space','KeyZ','KeyQ','KeyE','KeyX','ControlLeft','ControlRight'];
 function axes(x,z,dead=.15){
  if(!Number.isFinite(x)||!Number.isFinite(z))return [0,0];
  const m=Math.hypot(x,z);
@@ -2855,14 +2864,13 @@ function controls(cmd,onPress=()=>{}){
   return gp?.mapping==='standard'?'PAD':gp?'PAD*':'';
  }
  addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.code;
-  if(k.startsWith('Arrow')||k==='Space'||k==='Enter')e.preventDefault();
+  const k=e.code,ctrl=k==='ControlLeft'||k==='ControlRight';
+  const ctrlHeld=keys.has('ControlLeft')||keys.has('ControlRight');
+  if((e.ctrlKey||e.metaKey||e.altKey)&&!ctrl&&!ctrlHeld)return;
+  if(ctrl||ctrlHeld||k.startsWith('Arrow')||k==='Space'||k==='Enter')e.preventDefault();
   if(e.repeat)return;keys.add(k);
-  if(k==='ArrowLeft'||k==='ArrowRight')keyEdge=k==='ArrowLeft'?-1:1;
-  if(k==='ArrowDown')resetAim=true;
-  if(buttons.includes(k)||k==='Space')action(k==='Space'&&cmd('canSwing')?4:k==='Space'?0:buttons.indexOf(k));
-  else if(k==='KeyB'&&cmd('canSwing'))action(5);
+  if(k==='KeyS')resetAim=true;
+  if(shotKeys[k]!==undefined)action(shotKeys[k]);
   const map={Enter:'enter',Escape:'pause',KeyP:'pause',KeyT:'stats',KeyF:'full',KeyM:'mute',
    KeyH:'help',KeyY:'watch',KeyG:'quality',KeyU:'export',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyB:'practice'};
   if(map[k])cmd(map[k]);
@@ -2898,25 +2906,29 @@ function controls(cmd,onPress=()=>{}){
  tilt.onclick=()=>{faceTilt=faceTilt===0?1:faceTilt===1?-1:0;tilt.textContent=faceTilt===0?'FACE':faceTilt>0?'OPEN':'CLOSED';tilt.classList.toggle('on',!!faceTilt)};
  const down=(a,b)=>Number(keys.has(a)||keys.has(b));
  function take(){
-  const [mx,mz]=axes(down('KeyD')-down('KeyA')+joy[0]+thumb[0],down('KeyS')-down('KeyW')+joy[1]+thumb[1],0);
+  // Arrow keys move; WASD aims independently while a shot is held.
+  const ax=down('KeyD')-down('KeyA'),az=down('KeyS')-down('KeyW');
   const kx=down('ArrowRight')-down('ArrowLeft'),kz=down('ArrowDown')-down('ArrowUp');
-  const keyboardAim=(kx||kz)&&(keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD'));
-  const direct=override||end||drag||(rs?{x:right[0],z:0}:null)||(keyboardAim?{x:kx,z:kz}:null);
-  let [x,z]=direct?[direct.x,direct.z]:[clamp(mx+kx,-1,1),clamp(mz+kz,-1,1)];
+  const [mx,mz]=axes(kx+joy[0]+thumb[0],kz+joy[1]+thumb[1],0);
+  const aimKey=ax||az,aimVec=aimKey?axes(ax,az,0):null;
+  const freeAim=override||end||drag||(rs?{x:right[0],z:0}:null);
+  const direct=freeAim||(aimVec?{x:aimVec[0],z:aimVec[1]}:null);
+  let [x,z]=direct?[direct.x,direct.z]:[mx,mz];
   if(press<0&&!was&&!direct)[x,z]=axes(x,z,0);
-  const hold=buttons.some(k=>keys.has(k))||keys.has('Space')||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
-  const aimStep=keyEdge||kx||(pad[14]?-1:pad[15]?1:0);
-  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!direct,
+  const hold=holdKeys.some(k=>keys.has(k))||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
+  const aimStep=ax||(pad[14]?-1:pad[15]?1:0);
+  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!freeAim||!!(kx||kz),
    face:down('BracketRight')-down('BracketLeft')||(!rs&&pad.slice(0,4).some(Boolean)?-right[1]:0)||faceTilt,
    aimStep,center:resetAim||!!pad[13],
    angle:!!pad[5]||keys.has('KeyR')||angle,boost:!!pad[4]||!!down('ShiftLeft','ShiftRight')||norm(...thumb)>.97,
-   spin:keys.has('KeyQ')?1:keys.has('KeyE')?-1:trigger||spin,
+   spin:keys.has('KeyV')?1:keys.has('KeyB')?-1:trigger||spin,
    curve:down('KeyL')-down('KeyJ')||(!rs&&pad.slice(0,4).some(Boolean)?right[0]:0)};
   if(!hold&&was){faceTilt=0;tilt.textContent='FACE';tilt.classList.remove('on');angle=false;angleEl.classList.remove('on')}
   keyEdge=0;resetAim=false;was=hold;press=-1;override=null;end=null;return v;
  }
  function diagnostic(){return 'LS '+joy.map(x=>x.toFixed(1)).join(' ')+'  RS '+right.map(x=>x.toFixed(1)).join(' ')+'  '+pad.flatMap((b,i)=>b?[i]:[]).join(',')}
- return {poll,take,clear:reset,diagnostic};
+ function direction(){return pad[15]?1:pad[14]?-1:0}
+ return {poll,take,clear:reset,diagnostic,direction};
 }
 
 return {axes,controls};})();
@@ -3147,7 +3159,7 @@ function show(id,b){if($(id).hidden===Boolean(b))$(id).hidden=!b}
 const film=director(),metrics=monitor();let exitMode='play';
 const audio=sound(),build=$('pad').textContent;
 let mode='home',prior='home',s=null,render=null,loading=false,clock=0,debt=0,stamp=0,pad='',focus=0;
-let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourLevel=0;
+let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourLevel=0,replayDir=0;
 let touch=matchMedia('(pointer:coarse)').matches;
 let prefs=[0,0,0,2,0];
 const heights=[540,720,1080,1440];
@@ -3157,12 +3169,12 @@ const rivalShort=s=>s?.profile?s.profile.name.split(' ').pop().toUpperCase():'RI
 const ids=['format','surface','level','resolution','rules'];
 const buttons=[...document.querySelectorAll('[data-set]')];
 const guide=[
- '<b>Serve</b> · Tap ← / → or the D-pad to set aim. Down resets it. Tap to toss, then tap in green. Power hits flat. Accuracy hits a safer kick.',
- '<b>Rallies</b> · Move with WASD or left stick. Hold Power (Z / south) or Accuracy (X / east), aim, then release in green. B / L3 (or touch Safe) is a lower-risk, lower-power safe return. Up for depth, down for short. Release in green to time the shot. Shift / LB sprints.',
- '<b>Placement</b> · The inner and outer rings show 50% and 90% of target samples. Green is tight, amber is risky. Dashed cyan estimates the incoming bounce.',
- '<b>Spin</b> · Q / LT plus Power adds topspin. With Accuracy it slices. E / RT flattens. R / RB angles. C / west lobs, V / north drops. Drag on touch to aim.',
- '<b>Specials</b> · Load Power under a lob for a smash. Press Space / R3 just before a low ball escapes. A dive costs stamina and leaves you grounded.',
- '<b>Racket face</b> · During a shot use [ / ] or right stick down / up to close or open. Tap Face on touch. Y or D-pad up after a point replays it. In replay Space pauses and ← / → step. Mouse drag pans, wheel zooms, double-click resets.'
+ '<b>Serve</b> · A/D aim, S reset. Space toss, tap in green. Space flat, Z kick, Control slice.',
+ '<b>Rallies</b> · Arrows move, WASD aim. Hold Space normal, Z accuracy, Control slice, Q safe, E lob, X drop. Release in green. Shift sprints.',
+ '<b>Placement</b> · Rings show 50% / 90% target spread. Green tight, amber risky. Dashed cyan = bounce estimate.',
+ '<b>Modifiers</b> · V topspin, B flat, R angle, C/R3 dive. Touch: Spin, Face, drag.',
+ '<b>Specials</b> · Space under lob smashes. C/R3 saves a low wide ball. Dives cost stamina.',
+ '<b>Replay / camera</b> · Y replays. Space pauses; hold ←/→ scans. [ ] tilt face. Mouse drag/wheel/zoom; double-click resets.'
 ];
 function settings(){
  for(let i=0;i<buttons.length;i++){
@@ -3197,7 +3209,7 @@ function matchLine(s){
  return ' Aces '+aces+' · Winners '+winners+' · Errors '+errors+' · Double faults '+df+'.';
 }
 function screen(next){
- mode=next;pressedAt=null;input.clear();debt=0;clock=0;
+ mode=next;pressedAt=null;input.clear();debt=0;clock=0;if(next!=='replay')replayDir=0;
  $('stage').dataset.mode=mode;
  show('home',mode==='home'||(mode==='help'&&prior==='home'));
  show('cinema',mode==='replay');show('hud',mode==='play');show('pause',mode==='play');
@@ -3248,9 +3260,17 @@ function rewind(){
  exitMode=mode;screen('replay');
 }
 function leaveReplay(){
- screen(exitMode);
+ replayDir=0;screen(exitMode);
  const cam=render.draw(s);if(mode==='play')hud(cam);
 }
+addEventListener('keydown',e=>{
+ if(mode!=='replay')return;
+ if(e.code==='ArrowLeft')replayDir=-1;else if(e.code==='ArrowRight')replayDir=1;
+});
+addEventListener('keyup',e=>{
+ if(e.code==='ArrowLeft'&&replayDir<0)replayDir=0;
+ else if(e.code==='ArrowRight'&&replayDir>0)replayDir=0;
+});
 function cmd(name,j){
  if(mode==='replay'){
   if(name==='rpause'||name==='shot'){film.togglePause();return true}
@@ -3320,10 +3340,15 @@ function cmd(name,j){
 const input=controls(cmd,()=>{pressedAt=performance.now()});
 for(const b of buttons)b.onclick=e=>{focus=Number(b.dataset.set);cmd(e.clientX>b.getBoundingClientRect().right-54&&e.clientX<b.getBoundingClientRect().right-26?'left':'right');b.blur()};
 for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>{cmd(b.dataset.cmd);b.blur()};
+for(const b of document.querySelectorAll('[data-cmd="rstepback"],[data-cmd="rstepfwd"]')){
+ const dir=b.dataset.cmd==='rstepback'?-1:1,stop=()=>{if(replayDir===dir)replayDir=0};
+ b.addEventListener('pointerdown',()=>{if(mode==='replay')replayDir=dir});
+ b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);
+}
 addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';audio.wake()},{capture:true});
 addEventListener('keydown',()=>{touch=false;audio.wake()},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')screen('paused')});
-addEventListener('blur',()=>{if(mode==='play')screen('paused')});
+addEventListener('blur',()=>{replayDir=0;if(mode==='play')screen('paused')});
 let resizeTimer=0;
 addEventListener('resize',()=>{
  clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(render&&s){render.resize();render.draw(s)}},100);
@@ -3360,23 +3385,23 @@ function hud(cam){
   $(key).style.transform='scaleX('+val.toFixed(3)+')';
   $(key).style.background=val<.48?'#ffac54':'#5deace';
  }
- const power=pad?'South':phone?'Power':'Z',accuracy=pad?'East':phone?'Accuracy':'X',save=pad?'R3':phone?'Dive':'Space';
+ const power=pad?'South':phone?'Power':'Space',accuracy=pad?'East':phone?'Accuracy':'Z',save=pad?'R3':phone?'Dive':'C';
  const serving=s.server===1&&(s.phase==='ready'||s.phase==='toss');
  let prompt='';
- if(s.phase==='ready')prompt=s.serves||!s.drill?s.server===1?(phone?'Stick to aim':'← →  Set aim')+'   /   '+power+' or '+accuracy+' to toss':'Riva serves':
+ if(s.phase==='ready')prompt=s.serves||!s.drill?s.server===1?(phone?'Stick to aim':'A / D  Set aim')+'   /   '+power+' or '+accuracy+' to toss':'Serve':
   s.special?(s.practice%2?'Move wide  ·  '+save+' to dive':'Hold '+power+' under the lob'):'Prepare early  ·  Release in green';
  if(s.phase==='toss')prompt=s.server===1?power+'  Flat   /   '+accuracy+'  Kick   ·   Hit in green':'Get ready';
  if(live&&s.receiver===1){
   if(a.dive)prompt=a.dive.t<.34?'Dive':'Recovering';
   else if(s.special&&s.practice%2)prompt=s.meet.t-s.age>.34?'Track the wide ball':save+'   /   Dive now';
   else if(s.high&&s.high.t>s.age&&!a.overhead)prompt=power+'   /   Overhead smash';
-  else if(a.shot>=0&&a.release==null)prompt='Aim  ·  Release in green';
-  else if(a.shot<0&&(s.points<2||s.drill))prompt=phone?'Hold a shot and drag to aim':power+'  Power   /   '+accuracy+'  Accuracy';
+  else if(a.shot>=0&&a.release==null)prompt='Aim with WASD  ·  Release in green';
+  else if(a.shot<0&&(s.points<2||s.drill))prompt=phone?'Hold a shot and drag to aim':power+' Normal  /  '+accuracy+' Accuracy  /  Q Safe  /  Ctrl Slice';
  }
  if(tutorial){
-  const tips=['TUTORIAL · Riva serves first. Move with WASD or left stick.',
-   'TUTORIAL · Hold Power ('+power+') or Safe ('+(pad?'L3':phone?'Safe':'B')+') and release in green.',
-   'TUTORIAL · Aim while holding. Safe is slower with less angle and fewer errors.',
+  const tips=['TUTORIAL · Move with arrow keys or left stick. Aim with WASD.',
+   'TUTORIAL · Hold '+power+' for a normal hit or Q for Safe, then release in green.',
+   'TUTORIAL · Ctrl slices, Z adds accuracy, E lobs, X drops.',
    'TUTORIAL · Shift / LB sprints. '+save+' dives. Y or D-pad up replays.'];
   prompt=tutorialStep<3?tips[tutorialStep]:'TUTORIAL · '+tips[3];
  }
@@ -3401,7 +3426,7 @@ function hud(cam){
  if(feedback){text('feedback',read.tag+'  ·  '+(read.strike&&read.strike!=='Sweet spot'?read.strike:read.msg)+'   /   '+read.power+'% power   /   '+read.speed+' km/h');$('feedback').style.color=read.q>.71?'#6af6d4':'#ffc97a'}
  $('point').classList.toggle('beside',!!s.review&&s.tick-s.review.tick<234);show('point',point);show('quick',point&&film.ready());
  if(point){
-  text('winner',s.reason==='Let'?'Let':s.rallyMode?'Rally ended':s.drill?s.winner===1?'In':'Miss':s.winner===1?'Your point':s.winner===-1?'Riva scores':s.reason);
+  text('winner',s.reason==='Let'?'Let':s.rallyMode?'Rally ended':s.drill?s.winner===1?'In':'Miss':s.winner===1?'Your point':s.winner===-1?rivalName(s)+' scores':s.reason);
   text('quick',phone?'▶  Replay':pad?'↑  Replay':'Y   /   Replay');
   text('why',s.winner?s.reason+'   ·   '+count:s.reason==='Let'?'Replay serve':'Second serve');
  }
@@ -3411,7 +3436,9 @@ function frame(now){
  pad=input.poll();
  const elapsed=clock?Math.max(0,now-clock):0;clock=now;
  if(mode==='replay'){
-  const clip=film.next(elapsed);
+  const dir=replayDir||input.direction?.()||0;
+  let clip;
+  if(dir){film.scan(dir,elapsed);clip=film.next(0)}else clip=film.next(elapsed);
   if(!clip)leaveReplay();
   else{
    render.draw(clip.s,clip);
