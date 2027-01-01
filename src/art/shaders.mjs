@@ -216,16 +216,22 @@ void main(){
   vec3 rot=vec3(local.x*c+local.z*s,local.y,local.z*c-local.x*s);
   w=aSeat.xyz+rot;
   float phase=aTintA.a,time=showTime.x;
+  float seed=phase*37.1+aTintC.a*13.7+aSeat.x*1.7+aSeat.z*.83;
   float cheer=showTime.y*smoothstep(.06,.48,phase);
-  float wave=sin(time*(1.17+phase)+phase*42.);
+  float wave=sin(time*(.55+phase*1.7)+seed)+.38*sin(time*(1.31+phase*2.2)+seed*2.9);
+  float fidget=sin(time*(.31+phase*.7)+seed*4.3);
+  float clap=pow(max(0.,sin(time*(.7+phase*1.1)+seed*3.7)),10.);
   float weight=smoothstep(.12,1.05,local.y);
-  w.y+=.011*wave+cheer*(.07+.055*wave)*weight;
+  w.y+=.008*wave+.004*fidget+cheer*(.065+.05*wave)*weight;
+  w.x+=.006*fidget*weight;
   if(part>10.5&&part<12.5){
-   w.y+=cheer*.17;
-   w.z+=.09*cheer*sin(time*18.+phase*27.);
+   w.y+=cheer*.17+clap*.045;
+   w.z+=(cheer*.085+clap*.05)*sin(time*(15.+phase*11.)+phase*27.+seed);
+   w.x+=clap*.08*(part<11.5?1.:-1.);
   }
-  if(part>8.5&&part<10.5){
-   w.x+=.011*wave+showTime.z*.022*weight;
+  if((part>8.5&&part<10.5)||(part>13.5&&part<14.5)){
+   w.x+=(.009*wave+showTime.z*.02)*weight+.007*sin(time*(.25+phase*.6)+seed*5.);
+   w.y+=.003*fidget*weight;
   }
   w.xz*=showTime.w;
   vec3 v=view(w);
