@@ -48,9 +48,9 @@ export function leg(m,a,b,c,yaw,palette){
 export function arm(m,chain,yaw,palette,right,axis){
  const [a,b,c]=chain,{accent,skin,shirt,white,dark,sole}=palette;
  const row=(u,w,d=1,col=skin,mat=1)=>[u<=1?mix3(a,b,u):mix3(b,c,u-1),w,w*d,col,mat];
- const sweat=right?white:dark;
- loft(m,[row(-.18,.042,1,accent,3),row(-.04,.068,1.05,accent,3),row(.16,.069,1.06,accent,3),
-  row(.4,.061,1.03,accent,3),row(.46,.059,1.06,shirt,3),row(.49,.058,1.04,shirt,3),row(.5,.059,1.05,sole,3),
+ const sweat=right?white:dark,sleeve=palette.sleeveless?skin:accent,cuff=palette.sleeveless?skin:shirt;
+ loft(m,[row(-.18,.042,1,sleeve,3),row(-.04,.068,1.05,sleeve,3),row(.16,.069,1.06,sleeve,3),
+  row(.4,.061,1.03,sleeve,3),row(.46,.059,1.06,cuff,3),row(.49,.058,1.04,cuff,3),row(.5,.059,1.05,sole,3),
   row(.52,.059,1.05,sole,3),row(.525,.05,1.03),row(.68,.046,1.03),row(.87,.038),
   row(1,.035),row(1.14,.037,1.06),row(1.29,.039,1.03),row(1.55,.032),row(1.72,.026),row(1.73,.031,1,sweat,3),
   row(1.78,.031,1,sweat,3),row(1.81,.031,1,accent,3),row(1.84,.03,1,accent,3),row(1.86,.03,1,sweat,3),

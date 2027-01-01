@@ -26,7 +26,7 @@ export function player(m,p,s){
  const skin=look?.skin??(j.near?0xbe7146:0x96593b);
  const shirt=look?.shirt??(j.near?white:0xff5534),accent=look?.accent??(j.near?teal:0xff9950),shorts=look?.shorts??(j.near?dark:0x181b2b);
  const sole=look?.sole??(j.near?acid:0xff6239);
- const palette={skin,shirt,accent,shorts,white,dark,sole};
+ const palette={skin,shirt,accent,shorts,white,dark,sole,sleeveless:!!look?.sleeveless};
  const {hip,chest,head,turn,neck,hipAngle}=j;
  const {blob,tube}=m;
  for(const {start,knee,foot,sign,angle,pitch=0} of j.feet){
@@ -130,7 +130,7 @@ export function player(m,p,s){
  }
  const capOn=!j.near&&(look?!!look.cap:true);
  if(capOn){
-  const cap=look?.accent??0x131a29;
+  const cap=look?.capColor??look?.accent??0x131a29;
   blob(pos(0,.08,-.011),.11,.082,.129,cap,3,18,10,yaw);
   blob(pos(0,.047,.111),.106,.01,.083,cap,3,15,6,yaw);
   for(const x of [-.05,0,.05])tube(pos(x*.72,.144,-.036),pos(x*.36,.065,.091),.005,.0034,0x27334d,3,4);

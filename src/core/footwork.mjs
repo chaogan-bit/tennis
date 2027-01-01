@@ -15,7 +15,7 @@ export function footwork(p,pace,braking,remaining,court){
  const goal=facing*turnWeight+.37*p.hand*planting;
  p.turn+=clamp((goal-p.turn)*.16,-DT*8.6,DT*8.6);
  const cos=Math.cos(p.turn),sin=Math.sin(p.turn);
- const width=mix(.225+.056*p.split+.052*planting,.098,run*(1-planting));
+ const width=mix(.19+.045*p.split+.042*planting,.09,run*(1-planting));
  const ahead=.052+.03*run;
  let next=null,big=.16,free=true;
  for(const f of p.feet){
