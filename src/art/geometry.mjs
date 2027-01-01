@@ -21,7 +21,7 @@ function ring(n){
 export function geometry(){
  const v=new Float32Array(64000*10),idx=new Uint16Array(360000);
  let count=0,size=0,ox=0,oz=0,sx=1,sz=1;
- function origin(p){ox=p?.x||0;oz=p?.z||0;sx=p?p.side:1;sz=p?-p.side:1}
+ function origin(p){const b=p?.build||1;ox=p?.x||0;oz=p?.z||0;sx=p?p.side*b:1;sz=p?-p.side*b:1}
  function vertex(x,y,z,nx,ny,nz,color,mat=0){
   let i=count++*10;
   v[i++]=ox+x*sx;v[i++]=y;v[i++]=oz+z*sz;

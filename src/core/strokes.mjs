@@ -70,7 +70,7 @@ export function guide(s){
  // While preparing, preview the result of releasing now. The camera
  // never gets the random draw until the ball has actually been hit.
  const estimate=p.release==null?{...p,release:s.meet.t-s.age}:p;
- return evaluate(estimate,b,levels[s.level],s.manual).zone;
+ return evaluate(estimate,b,s.profile||levels[s.level],s.manual).zone;
 }
 export function stroke(p,b,rand,profile,court=0,manual=false){
  const data=evaluate(p,b,profile,manual);

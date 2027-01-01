@@ -35,6 +35,11 @@ em{color:var(--green);font-style:normal}
 .help{display:flex;align-items:center;gap:1cqh}
 .help span{display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;height:3.36cqh;width:3.36cqh;font-size:2cqh}
 .cue{position:absolute;right:4cqh;bottom:4.4cqh;font-size:2.1cqh;font-weight:600;text-shadow:0 .25cqh 1.5cqh #000}
+#rivalCard{position:absolute;right:3.2cqh;bottom:8.7cqh;width:19.5cqh;border-radius:1cqh;overflow:hidden;background:#07192de8;border:1px solid #d0edff4d;box-shadow:0 1cqh 3cqh #000a}
+#rivalCard img{display:block;width:100%;height:21.5cqh;object-fit:cover;object-position:center 22%;transition:opacity .18s}
+#rivalCard div{position:absolute;left:0;right:0;bottom:0;padding:2.4cqh .85cqh .65cqh;background:linear-gradient(transparent,#03101fee)}
+#rivalCard b{display:block;font-size:1.55cqh;line-height:1.05}
+#rivalCard small{display:block;color:var(--mint);font-size:1.08cqh;letter-spacing:.08em;margin-top:.28cqh}
 nav{position:absolute;right:max(2.6cqh,env(safe-area-inset-right));top:2.55cqh;display:flex;gap:.7cqh}
 nav button,#stats{height:6.1cqh;min-width:6.1cqh;display:grid;place-items:center;background:#071629e3;border-radius:.85cqh}
 nav svg{width:3.13cqh;fill:none;stroke:white;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}

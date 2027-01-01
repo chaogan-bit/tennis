@@ -22,9 +22,10 @@ function racket(m,j,rim){
 }
 export function player(m,p,s){
  m.origin(p);
- const j=pose(p,s),skin=j.near?0xbe7146:0x96593b;
- const shirt=j.near?white:0xff5534,accent=j.near?teal:0xff9950,shorts=j.near?dark:0x181b2b;
- const sole=j.near?acid:0xff6239;
+ const j=pose(p,s),look=j.near?null:s.profile;
+ const skin=look?.skin??(j.near?0xbe7146:0x96593b);
+ const shirt=look?.shirt??(j.near?white:0xff5534),accent=look?.accent??(j.near?teal:0xff9950),shorts=look?.shorts??(j.near?dark:0x181b2b);
+ const sole=look?.sole??(j.near?acid:0xff6239);
  const palette={skin,shirt,accent,shorts,white,dark,sole};
  const {hip,chest,head,turn,neck,hipAngle}=j;
  const {blob,tube}=m;
@@ -89,13 +90,14 @@ export function player(m,p,s){
  const yaw=j.look;
  const pos=(x,y,z)=>add(head,spin([x,y,z],yaw));
  const innerSkin=j.near?0x8c4c30:0x6d3c27,iris=j.near?0x4a3323:0x2b1f18;
- const hair=j.near?0x34201a:0x21191c,hairLight=j.near?0x5b3a29:0x35282b;
+ const hair=look?.hair??(j.near?0x34201a:0x21191c),hairLight=look?.hairLight??(j.near?0x5b3a29:0x35282b);
  // Neck tendons and throat keep the head connected to the shoulders.
  tube(pos(-.036,-.132,.031),pos(-.014,-.068,.069),.013,.01,skin,1,6);
  tube(pos(.036,-.132,.031),pos(.014,-.068,.069),.013,.01,skin,1,6);
  blob(pos(0,-.11,.052),.017,.026,.017,skin,1,7,3,yaw);
  blob(head,.084,.122,.103,skin,1,22,16,yaw);
  blob(pos(0,-.048,.021),.073,.076,.086,skin,1,20,11,yaw);
+ if(look?.beard)blob(pos(0,-.09,.05),.066,.034,.052,hairLight,4,10,4,yaw);
  // Cheekbones, nose bridge, tip, nostrils and chin.
  for(const sign of [-1,1])blob(pos(sign*.043,-.028,.066),.026,.023,.021,skin,1,8,4,yaw);
  tube(pos(0,.015,.095),pos(0,-.022,.112),.007,.0085,skin,1,7);
@@ -115,6 +117,7 @@ export function player(m,p,s){
  }
  blob(pos(0,.056,-.018),.096,.089,.114,hair,4,18,12,yaw);
  blob(pos(0,.008,-.059),.092,.082,.068,hair,4,16,10,yaw);
+ if(look?.longHair)blob(pos(0,-.012,-.048),.098,.11,.082,hair,4,14,8,yaw);
  for(let i=0;i<24;i++){
   const phi=2.4*i,k=.053+.025*Math.cos(i*.72);
   blob(pos(k*Math.cos(phi),.102+.026*Math.sin(i*.72),k*Math.sin(phi)-.008),.036,.036,.041,i%4?hair:hairLight,4,8,6,yaw);
@@ -125,15 +128,17 @@ export function player(m,p,s){
   tube(pos(r*Math.cos(a)*1.02,y+.012,r*.92*Math.sin(a)-.013),
    pos(.092*Math.cos(a),y-.016,-.017+.096*Math.sin(a)),.0095,.0055,i%3?hair:hairLight,4,4);
  }
- if(!j.near){
-  const cap=0x131a29;
+ const capOn=!j.near&&(look?!!look.cap:true);
+ if(capOn){
+  const cap=look?.accent??0x131a29;
   blob(pos(0,.08,-.011),.11,.082,.129,cap,3,18,10,yaw);
   blob(pos(0,.047,.111),.106,.01,.083,cap,3,15,6,yaw);
   for(const x of [-.05,0,.05])tube(pos(x*.72,.144,-.036),pos(x*.36,.065,.091),.005,.0034,0x27334d,3,4);
   blob(pos(0,.162,-.011),.014,.008,.014,white,3,7,2,yaw);
   blob(pos(0,.098,.12),.01,.0065,.005,white,3,7,2,yaw);
  }
- tube(pos(0,.03,-.009),pos(0,.061,-.011),.11,.114,j.near?white:dark,3,20);
- blob(pos(0,.043,-.117),.022,.017,.015,j.near?teal:white,3);
+ const band=look?look.band:(j.near?white:dark);
+ if(band!=null)tube(pos(0,.03,-.009),pos(0,.061,-.011),.11,.114,band,3,20);
+ blob(pos(0,.043,-.117),.022,.017,.015,j.near?teal:(look?.accent??white),3);
  racket(m,j,sole);m.origin();
 }

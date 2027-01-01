@@ -1,5 +1,5 @@
 import {game,step} from './core/match.mjs';
-import {DT,levels,shots,sat,clamp} from './core/constants.mjs';
+import {DT,shots,sat,clamp,roster} from './core/constants.mjs';
 import {guide as aimGuide} from './core/strokes.mjs';
 import {painter} from './art/frame.mjs';
 import {project} from './art/projection.mjs';
@@ -18,8 +18,9 @@ let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourL
 let touch=matchMedia('(pointer:coarse)').matches;
 let prefs=[0,0,0,2,0];
 const heights=[540,720,1080,1440];
-const names=[['Tiebreak','Ball machine','Smash & dive','Serve lab','Rally practice','Short set','Standard set','Tour ladder'],['Harbour · Hard','Riviera · Clay'],['Riva · Club','Mina · Pro','Kaito · Tour'],['540p','720p','1080p','1440p'],['Deuce','No-Ad']];
-const rivals=['RIVA','MINA','KAITO'];
+const names=[['Tiebreak','Ball machine','Smash & dive','Serve lab','Rally practice','Short set','Standard set','Tour ladder'],['Harbour · Hard','Riviera · Clay'],roster.map(p=>p.name),['540p','720p','1080p','1440p'],['Deuce','No-Ad']];
+const rivalName=s=>s?.profile?s.profile.name:'Rival';
+const rivalShort=s=>s?.profile?s.profile.name.split(' ').pop().toUpperCase():'RIVAL';
 const ids=['format','surface','level','resolution','rules'];
 const buttons=[...document.querySelectorAll('[data-set]')];
 const guide=[
@@ -44,6 +45,11 @@ function settings(){
   'First to 6 games  /  Tiebreak at 6-6',
   'Best of 3 sets  /  Beat Riva, Mina and Kaito'][prefs[0]]);
  $('play').firstChild.nodeValue=prefs[0]>0&&prefs[0]<5?'Start practice ':prefs[0]===7?'Start tour ':'Play singles ';
+ const p=roster[prefs[2]],img=$('rivalImg');
+ if(p&&img){img.onerror=()=>{img.style.opacity='0'};img.style.opacity='1';img.src='assets/players/'+p.key+'.jpg';img.alt=p.name;
+  const style={counter:'COUNTERPUNCHER',clash:'AGGRESSIVE',allcourt:'ALL-COURT'}[p.style]||p.style.toUpperCase();
+  text('rivalName',p.name);text('rivalInfo',p.country+'  ·  '+style);
+ }
 }
 function applyResolution(){if(render)render.resolution(heights[prefs[3]])}
 function matchLine(s){
@@ -77,15 +83,15 @@ function screen(next){
  const wonMatch=!!s&&(s.matchWinner>0||(!s.matchWinner&&s.score[0]>s.score[1]));
  const shown=!s?'':s.format==='bof3'?'Sets '+s.sets[0]+' – '+s.sets[1]+' (games '+s.score[0]+'-'+s.score[1]+')':'You '+s.score[0]+' – '+s.score[1];
  text('kicker','BREAKLINE TOUR   /   '+names[1][prefs[1]].toUpperCase());
- text('headline',info?'Controls':error?'Graphics':over?(wonMatch?'You win':rivals[s.level]+' wins'):'Paused');
+ text('headline',info?'Controls':error?'Graphics':over?(wonMatch?'You win':rivalName(s)+' wins'):'Paused');
  if(info)$('copy').innerHTML=guide.map(p=>'<p>'+p+'</p>').join('');
  else if(error)text('copy','The renderer needs WebGL 2. Open the downloaded file in Chrome or Edge with graphics acceleration enabled.');
- else text('copy',s.rallyMode?'Endless rally practice with '+rivals[s.level]+'. Longest rally '+s.best+' shots. Press a shot after a dead ball to continue immediately.':
+ else text('copy',s.rallyMode?'Endless rally practice with '+rivalName(s)+'. Longest rally '+s.best+' shots. Press a shot after a dead ball to continue immediately.':
   s.drill?s.passed+' of '+s.practice+' in'+(s.practice?' ('+Math.round(100*s.passed/s.practice)+'%)':'')+'. '+(s.serves?'Watch the toss and hit in the green.':'Prepare early and release in the green.'):
-  shown+' '+rivals[s.level]+'   ·   Longest rally '+Math.max(s.best,s.rally)+' shots. '+
+  shown+' '+rivalName(s)+'   ·   Longest rally '+Math.max(s.best,s.rally)+' shots. '+
   (over?s.report+' '+matchLine(s):matchLine(s)+' Green bars show remaining burst capacity.')+
-  (tour?' Tour match '+(tourLevel+1)+'/3.':''));
- text('resume',info||error?'Back':over?(tour?(wonMatch?(tourLevel<2?'Next rival':'Restart tour'):'Try again'):'Play again'):'Resume');show('how',!info&&!error);
+  (tour?' Tour match '+(tourLevel+1)+'/'+roster.length+'.':''));
+ text('resume',info||error?'Back':over?(tour?(wonMatch?(tourLevel<roster.length-1?'Next rival':'Restart tour'):'Try again'):'Play again'):'Resume');show('how',!info&&!error);
 }
 const bays=['night','day','crowd'].map($);
 async function start(){
@@ -98,8 +104,8 @@ async function start(){
    render=painter($('court'),$('fx'),bays);
   }
   const event=prefs[0],format=event===5?'short':event===6?'set':event===7?'bof3':'tiebreak';
-  const level=tour?tourLevel:prefs[2];
-  s=game(level,1729+Math.floor(Math.random()*1e6),{drill:event>=1&&event<=4?event:0,format,noAd:prefs[4]===1,court:prefs[1],manual:true});
+  const rival=tour?tourLevel:prefs[2],profile=roster[rival]||roster[0];
+  s=game(profile.level,1729+Math.floor(Math.random()*1e6),{profile,drill:event>=1&&event<=4?event:0,format,noAd:prefs[4]===1,court:prefs[1],manual:true});
   film.clear();metrics.reset();metrics.apply(render);applyResolution();render.resetView();settings();screen('play');hud(render.draw(s));
  }catch(e){console.error(e);screen('error')}
  finally{loading=false}
@@ -171,7 +177,7 @@ function cmd(name,j){
  else if(mode==='over'||mode==='home'){
   if(name!=='shot'||j===0){
    if(mode==='home'){tutorial=false;tour=prefs[0]===7;tourLevel=0}
-   else if(tour&&s.matchWinner===1)tourLevel=tourLevel<2?tourLevel+1:0;
+   else if(tour&&s.matchWinner===1)tourLevel=tourLevel<roster.length-1?tourLevel+1:0;
    else if(!tour)tutorial=false;
    start();
   }
@@ -211,10 +217,10 @@ function meter(cam){
 function hud(cam){
  const {a,b}=s,phone=touch&&pad!=='PAD',live=s.phase==='live',point=s.phase==='point';
  const fmt=s.format==='short'?'SHORT SET':s.format==='set'?'STANDARD SET':s.format==='bof3'?'BEST OF 3':'FIRST TO 7';
- text('event',s.serves?'IN  /  SERVES':s.rallyMode?(tutorial?'TUTORIAL  /  RALLY':'RALLY PRACTICE  /  ENDLESS'):s.drill?'IN COURT  /  FEEDS':levels[s.level].name.toUpperCase()+'  /  '+fmt+
+ text('event',s.serves?'IN  /  SERVES':s.rallyMode?(tutorial?'TUTORIAL  /  RALLY':'RALLY PRACTICE  /  ENDLESS'):s.drill?'IN COURT  /  FEEDS':rivalShort(s)+'  /  '+fmt+
   (s.format==='tiebreak'?'':'  ·  '+(s.format==='bof3'?'SETS '+s.sets[0]+'-'+s.sets[1]+'  ·  ':'')+(s.tie?'TB ':'')+s.pointLabel));
  text('one',s.drill?s.passed:s.score[0]);text('two',s.drill?s.practice:s.score[1]);
- text('rival',s.serves?'SERVES':s.drill?'FEEDS':rivals[s.level]);
+ text('rival',s.serves?'SERVES':s.drill?'FEEDS':rivalShort(s));
  $('dot1').classList.toggle('active',s.server===1);$('dot2').classList.toggle('active',s.server<0);
  for(const [p,key] of [[a,'bar1'],[b,'bar2']]){
   const val=sat((1-p.load)*(.62+.38*p.energy));

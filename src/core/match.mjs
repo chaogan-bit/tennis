@@ -15,7 +15,7 @@ export function game(level=0,seed=1729,options={}){
  const s={level,seed,tick:0,score:[0,0],games:[0,0],sets:[0,0],gamePoints:[0,0],tie:false,tiePts:[0,0],
   format:['short','set','bof3'].includes(options.format)?options.format:'tiebreak',noAd:!!options.noAd,
   pointLabel:'0-0',matchWinner:0,matchOver:false,second:false,events:[],best:0,points:0,history:[],
-  court:options.court||0,manual:!!options.manual,drill:!!options.drill&&options.drill!==4,rallyMode:options.drill===4,special:options.drill===2,serves:options.drill===3,
+  court:options.court||0,manual:!!options.manual,profile:options.profile||null,drill:!!options.drill&&options.drill!==4,rallyMode:options.drill===4,special:options.drill===2,serves:options.drill===3,
   practice:0,passed:0,feedback:null,fx:[],marks:[],last:0,
   patterns:{left:0,right:0},lean:0,tossV:5.68,
   env:{air,wind:Array.isArray(options.wind)?[clamp(options.wind[0]||0,-12,12),clamp(options.wind[1]||0,-6,6),clamp(options.wind[2]||0,-12,12)]:null}};
@@ -41,6 +41,7 @@ function setup(s){
   side=s.serves?1:s.drill?-1:s.rallyMode?-1:server(n);box=n%2?-side:side;
  }
  const a=resetPlayer(s.a,1,s),b=resetPlayer(s.b,-1,s),p=side>0?a:b,r=side>0?b:a;
+ if(s.profile){b.build=s.profile.build||1}
  p.x=s.drill&&!s.serves?0:box*1.09;p.z=side*12.28;r.x=s.drill?0:-box*1.98;r.z=side*-12.36;
  if(s.special)r.z=s.practice%2?9:5.8;
  Object.assign(s,{a,b,server:side,box:-box,receiver:-side,phase:'ready',age:0,
@@ -128,7 +129,7 @@ function hit(s,p,res){
  p.shot=-1;p.prep=0;p.release=null;p.intensity=0;p.overhead=false;p.precision=false;p.safe=false;p.stretch=0;
  s.ball=out;s.receiver=r.side;s.phase='live';s.age=0;s.rally++;
  const prediction=forecast(out,r,s.serving);s.meet=prediction.meet;s.land=prediction.land;s.normal=prediction.meet;s.high=prediction.high;
- s.landingX=s.land.x;s.read=levels[s.level].read*(s.serving?.59:1)+random(s)*.033;s.plan=null;
+ s.landingX=s.land.x;s.read=(s.profile||levels[s.level]).read*(s.serving?.59:1)+random(s)*.033;s.plan=null;
  // Learn from visible ball directions only. The next recovery is committed
  // before the player chooses their reply, so a change of direction can beat it.
  if(p.side===1 && !s.serving && !s.drill){
@@ -226,7 +227,7 @@ function startShot(s,i){
  a.hand=a.overhead?1:s.meet.x>=a.x?1:-1;
 }
 function players(s,i){
- const {a,b,receiver}=s,prof=levels[s.level],human=receiver===1;
+ const {a,b,receiver}=s,prof=s.profile||levels[s.level],human=receiver===1;
  if(!human && i.press>=0 && s.meet.t-s.age<.135)s.buffer={...i,tick:s.tick};
  const queued=s.buffer && s.tick-s.buffer.tick<19;
  if(human && (i.press>=0||queued) && a.lock<=0){
@@ -361,7 +362,7 @@ function live(s,i){
  }
  if(s.manual&&p.side===1 && (p.release==null || p.release>.40 || p.release<-.14))return;
  s.serving=false;
- const level=levels[s.level];
+ const level=s.profile||levels[s.level];
  const profile=s.rallyMode&&p.side===-1?{...level,power:Math.max(.86,level.power),scatter:.22}:level;
  hit(s,p,stroke(p,ball,()=>random(s)*2-1,profile,s.court,s.manual));
 }
