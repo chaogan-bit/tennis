@@ -39,6 +39,11 @@ em{color:var(--green);font-style:normal}
 .help{display:flex;align-items:center;gap:1cqh}
 .help span{display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;height:3.36cqh;width:3.36cqh;font-size:2cqh}
 .cue{position:absolute;right:4cqh;bottom:4.4cqh;font-size:2.1cqh;font-weight:600;text-shadow:0 .25cqh 1.5cqh #000}
+#rivalCard{position:absolute;right:3.2cqh;bottom:8.7cqh;width:19.5cqh;border-radius:1cqh;overflow:hidden;background:#07192de8;border:1px solid #d0edff4d;box-shadow:0 1cqh 3cqh #000a}
+#rivalCard img{display:block;width:100%;height:21.5cqh;object-fit:cover;object-position:center 22%;transition:opacity .18s}
+#rivalCard div{position:absolute;left:0;right:0;bottom:0;padding:2.4cqh .85cqh .65cqh;background:linear-gradient(transparent,#03101fee)}
+#rivalCard b{display:block;font-size:1.55cqh;line-height:1.05}
+#rivalCard small{display:block;color:var(--mint);font-size:1.08cqh;letter-spacing:.08em;margin-top:.28cqh}
 nav{position:absolute;right:max(2.6cqh,env(safe-area-inset-right));top:2.55cqh;display:flex;gap:.7cqh}
 nav button,#stats{height:6.1cqh;min-width:6.1cqh;display:grid;place-items:center;background:#071629e3;border-radius:.85cqh}
 nav svg{width:3.13cqh;fill:none;stroke:white;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -171,6 +176,7 @@ footer button{padding:.83cqh 1.52cqh}
   <div class="helpRow"><button data-cmd="help" class="help"><span>?</span> Controls</button><button data-cmd="tutorial" class="help"><span>▶</span> Tutorial</button></div>
  </section>
  <div class="cue" id="cue"></div>
+ <aside id="rivalCard"><img id="rivalImg" alt=""><div><b id="rivalName"></b><small id="rivalInfo"></small></div></aside>
 </div>
 <div id="hud" hidden>
  <aside id="board">
@@ -189,7 +195,7 @@ footer button{padding:.83cqh 1.52cqh}
  <button data-shot="4" id="dive" hidden>DIVE</button>
  <div id="face"><button data-shot="3">Drop</button><button data-shot="1">Accuracy</button><button data-shot="2">Lob</button><button data-shot="0">Power</button><button data-shot="5">Safe</button></div></div>
 </div>
-<nav><button id="pad" data-cmd="stats">BL 3547A99E</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
+<nav><button id="pad" data-cmd="stats">BL 8876268F</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
 <aside id="cinema" hidden>
  <div class="ribbon"><span>REPLAY</span><b id="speed"></b></div>
  <section id="caption"><small id="hitter"></small><strong id="strokeName"></strong><span id="outcome"></span></section>
@@ -222,8 +228,20 @@ const levels=[
  {name:'Pro',pace:6.48,read:.185,scatter:.65,power:.82,style:'clash'},
  {name:'Tour',pace:7.1,read:.134,scatter:.42,power:.97,style:'allcourt'}
 ];
+const roster=[
+ {key:'djokovic',name:'Novak Djokovic',country:'Serbia',level:2,pace:6.95,read:.148,scatter:.45,power:.92,style:'counter',skin:0xd2a181,hair:0x2b201b,hairLight:0x49342a,shirt:0xf4f7f6,accent:0x17809b,shorts:0x102b47,sole:0x3b9cc4,band:0xf4f7f6,cap:false,longHair:false,beard:false,build:.98},
+ {key:'nadal',name:'Rafael Nadal',country:'Spain',level:2,pace:7.05,read:.155,scatter:.48,power:.90,style:'clash',skin:0xc58a63,hair:0x2d211b,hairLight:0x4d3629,shirt:0xff6b4a,accent:0xf5f7f2,shorts:0x1e365e,sole:0xc8ff45,band:0xf5f7f2,cap:false,longHair:true,beard:false,build:1.03},
+ {key:'federer',name:'Roger Federer',country:'Switzerland',level:2,pace:6.95,read:.15,scatter:.44,power:.91,style:'allcourt',skin:0xdfb192,hair:0x33231c,hairLight:0x553c2e,shirt:0xf6f8f5,accent:0xc92d3f,shorts:0xf1f4f2,sole:0xf1f4f2,band:0xf5f8f4,cap:false,longHair:false,beard:false,build:.99},
+ {key:'murray',name:'Andy Murray',country:'Britain',level:1,pace:6.65,read:.18,scatter:.55,power:.84,style:'counter',skin:0xdfb69a,hair:0x4d3426,hairLight:0x724c36,shirt:0xf2f5f7,accent:0x2f6fb5,shorts:0x173f73,sole:0xc8ff45,band:null,cap:false,longHair:false,beard:true,build:.98},
+ {key:'wawrinka',name:'Stan Wawrinka',country:'Switzerland',level:1,pace:6.5,read:.18,scatter:.56,power:.88,style:'clash',skin:0xd5a585,hair:0x291f1c,hairLight:0x45342b,shirt:0xf1f4f5,accent:0xd63b3b,shorts:0x1d3552,sole:0xff6239,band:0xd63b3b,cap:false,longHair:false,beard:true,build:1.04},
+ {key:'alcaraz',name:'Carlos Alcaraz',country:'Spain',level:2,pace:7.1,read:.14,scatter:.44,power:.93,style:'allcourt',skin:0xc9865f,hair:0x2a1e1a,hairLight:0x483327,shirt:0xf4f7f5,accent:0x17a398,shorts:0x143d45,sole:0xc8ff45,band:null,cap:false,longHair:false,beard:false,sleeveless:true,build:1.02},
+ {key:'sinner',name:'Jannik Sinner',country:'Italy',level:2,pace:7.0,read:.145,scatter:.44,power:.94,style:'clash',skin:0xdfad8a,hair:0xb4532b,hairLight:0xd57944,shirt:0xf4f7f4,accent:0x2f8f5b,shorts:0x173d2d,sole:0xc8ff45,band:null,cap:true,longHair:false,beard:false,build:1.0},
+ {key:'medvedev',name:'Daniil Medvedev',country:'Russia',level:1,pace:6.88,read:.16,scatter:.5,power:.86,style:'counter',skin:0xddb397,hair:0x745538,hairLight:0x9a7552,shirt:0xf2f5f7,accent:0x3b6ea5,shorts:0x1c2f4a,sole:0xe8f0ff,band:null,cap:false,longHair:false,beard:true,build:1.06},
+ {key:'zverev',name:'Alexander Zverev',country:'Germany',level:1,pace:7.0,read:.155,scatter:.47,power:.91,style:'clash',skin:0xd7a688,hair:0x2d221f,hairLight:0x4a3830,shirt:0xf3f6f5,accent:0x2b9a88,shorts:0x152638,sole:0xc8ff45,band:0xf3f6f5,cap:false,longHair:false,beard:false,build:1.05},
+ {key:'tsitsipas',name:'Stefanos Tsitsipas',country:'Greece',level:1,pace:6.82,read:.17,scatter:.52,power:.87,style:'allcourt',skin:0xcf9a76,hair:0x2c201b,hairLight:0x4b362a,shirt:0xf3f6f7,accent:0x3f7fbf,shorts:0xf0f4f5,sole:0xc8ff45,band:0xf4f7f4,cap:false,longHair:true,beard:true,build:1.01}
+];
 
-return {DT,R,HALF,BASE,BOX,clamp,sat,mix,norm,shots,levels};})();
+return {DT,R,HALF,BASE,BOX,clamp,sat,mix,norm,shots,levels,roster};})();
 modules["src/core/lines.mjs"]=(()=>{
 const {BASE,HALF,BOX,clamp}=modules["src/core/constants.mjs"];
 // Physical court edges. Stripes are painted inward. The T stripe is shared.
@@ -865,7 +883,7 @@ function guide(s){
  // While preparing, preview the result of releasing now. The camera
  // never gets the random draw until the ball has actually been hit.
  const estimate=p.release==null?{...p,release:s.meet.t-s.age}:p;
- return evaluate(estimate,b,levels[s.level],s.manual).zone;
+ return evaluate(estimate,b,s.profile||levels[s.level],s.manual).zone;
 }
 function stroke(p,b,rand,profile,court=0,manual=false){
  const data=evaluate(p,b,profile,manual);
@@ -980,7 +998,7 @@ function game(level=0,seed=1729,options={}){
  const s={level,seed,tick:0,score:[0,0],games:[0,0],sets:[0,0],gamePoints:[0,0],tie:false,tiePts:[0,0],
   format:['short','set','bof3'].includes(options.format)?options.format:'tiebreak',noAd:!!options.noAd,
   pointLabel:'0-0',matchWinner:0,matchOver:false,second:false,events:[],best:0,points:0,history:[],
-  court:options.court||0,manual:!!options.manual,drill:!!options.drill&&options.drill!==4,rallyMode:options.drill===4,special:options.drill===2,serves:options.drill===3,
+  court:options.court||0,manual:!!options.manual,profile:options.profile||null,drill:!!options.drill&&options.drill!==4,rallyMode:options.drill===4,special:options.drill===2,serves:options.drill===3,
   practice:0,passed:0,feedback:null,fx:[],marks:[],last:0,
   patterns:{left:0,right:0},lean:0,tossV:5.68,
   env:{air,wind:Array.isArray(options.wind)?[clamp(options.wind[0]||0,-12,12),clamp(options.wind[1]||0,-6,6),clamp(options.wind[2]||0,-12,12)]:null}};
@@ -1006,6 +1024,7 @@ function setup(s){
   side=s.serves?1:s.drill?-1:s.rallyMode?-1:server(n);box=n%2?-side:side;
  }
  const a=resetPlayer(s.a,1,s),b=resetPlayer(s.b,-1,s),p=side>0?a:b,r=side>0?b:a;
+ if(s.profile){b.build=s.profile.build||1}
  p.x=s.drill&&!s.serves?0:box*1.09;p.z=side*12.28;r.x=s.drill?0:-box*1.98;r.z=side*-12.36;
  if(s.special)r.z=s.practice%2?9:5.8;
  Object.assign(s,{a,b,server:side,box:-box,receiver:-side,phase:'ready',age:0,
@@ -1093,7 +1112,7 @@ function hit(s,p,res){
  p.shot=-1;p.prep=0;p.release=null;p.intensity=0;p.overhead=false;p.precision=false;p.safe=false;p.stretch=0;
  s.ball=out;s.receiver=r.side;s.phase='live';s.age=0;s.rally++;
  const prediction=forecast(out,r,s.serving);s.meet=prediction.meet;s.land=prediction.land;s.normal=prediction.meet;s.high=prediction.high;
- s.landingX=s.land.x;s.read=levels[s.level].read*(s.serving?.59:1)+random(s)*.033;s.plan=null;
+ s.landingX=s.land.x;s.read=(s.profile||levels[s.level]).read*(s.serving?.59:1)+random(s)*.033;s.plan=null;
  // Learn from visible ball directions only. The next recovery is committed
  // before the player chooses their reply, so a change of direction can beat it.
  if(p.side===1 && !s.serving && !s.drill){
@@ -1191,7 +1210,7 @@ function startShot(s,i){
  a.hand=a.overhead?1:s.meet.x>=a.x?1:-1;
 }
 function players(s,i){
- const {a,b,receiver}=s,prof=levels[s.level],human=receiver===1;
+ const {a,b,receiver}=s,prof=s.profile||levels[s.level],human=receiver===1;
  if(!human && i.press>=0 && s.meet.t-s.age<.135)s.buffer={...i,tick:s.tick};
  const queued=s.buffer && s.tick-s.buffer.tick<19;
  if(human && (i.press>=0||queued) && a.lock<=0){
@@ -1326,7 +1345,7 @@ function live(s,i){
  }
  if(s.manual&&p.side===1 && (p.release==null || p.release>.40 || p.release<-.14))return;
  s.serving=false;
- const level=levels[s.level];
+ const level=s.profile||levels[s.level];
  const profile=s.rallyMode&&p.side===-1?{...level,power:Math.max(.86,level.power),scatter:.22}:level;
  hit(s,p,stroke(p,ball,()=>random(s)*2-1,profile,s.court,s.manual));
 }
@@ -1695,7 +1714,7 @@ function ring(n){
 function geometry(){
  const v=new Float32Array(64000*10),idx=new Uint16Array(360000);
  let count=0,size=0,ox=0,oz=0,sx=1,sz=1;
- function origin(p){ox=p?.x||0;oz=p?.z||0;sx=p?p.side:1;sz=p?-p.side:1}
+ function origin(p){const b=p?.build||1;ox=p?.x||0;oz=p?.z||0;sx=p?p.side*b:1;sz=p?-p.side*b:1}
  function vertex(x,y,z,nx,ny,nz,color,mat=0){
   let i=count++*10;
   v[i++]=ox+x*sx;v[i++]=y;v[i++]=oz+z*sz;
@@ -2154,9 +2173,10 @@ function racket(m,j,rim){
 }
 function player(m,p,s){
  m.origin(p);
- const j=pose(p,s),skin=j.near?0xbe7146:0x96593b;
- const shirt=j.near?white:0xff5534,accent=j.near?teal:0xff9950,shorts=j.near?dark:0x181b2b;
- const sole=j.near?acid:0xff6239;
+ const j=pose(p,s),look=j.near?null:s.profile;
+ const skin=look?.skin??(j.near?0xbe7146:0x96593b);
+ const shirt=look?.shirt??(j.near?white:0xff5534),accent=look?.accent??(j.near?teal:0xff9950),shorts=look?.shorts??(j.near?dark:0x181b2b);
+ const sole=look?.sole??(j.near?acid:0xff6239);
  const palette={skin,shirt,accent,shorts,white,dark,sole};
  const {hip,chest,head,turn,neck,hipAngle}=j;
  const {blob,tube}=m;
@@ -2221,13 +2241,14 @@ function player(m,p,s){
  const yaw=j.look;
  const pos=(x,y,z)=>add(head,spin([x,y,z],yaw));
  const innerSkin=j.near?0x8c4c30:0x6d3c27,iris=j.near?0x4a3323:0x2b1f18;
- const hair=j.near?0x34201a:0x21191c,hairLight=j.near?0x5b3a29:0x35282b;
+ const hair=look?.hair??(j.near?0x34201a:0x21191c),hairLight=look?.hairLight??(j.near?0x5b3a29:0x35282b);
  // Neck tendons and throat keep the head connected to the shoulders.
  tube(pos(-.036,-.132,.031),pos(-.014,-.068,.069),.013,.01,skin,1,6);
  tube(pos(.036,-.132,.031),pos(.014,-.068,.069),.013,.01,skin,1,6);
  blob(pos(0,-.11,.052),.017,.026,.017,skin,1,7,3,yaw);
  blob(head,.084,.122,.103,skin,1,22,16,yaw);
  blob(pos(0,-.048,.021),.073,.076,.086,skin,1,20,11,yaw);
+ if(look?.beard)blob(pos(0,-.09,.05),.066,.034,.052,hairLight,4,10,4,yaw);
  // Cheekbones, nose bridge, tip, nostrils and chin.
  for(const sign of [-1,1])blob(pos(sign*.043,-.028,.066),.026,.023,.021,skin,1,8,4,yaw);
  tube(pos(0,.015,.095),pos(0,-.022,.112),.007,.0085,skin,1,7);
@@ -2247,6 +2268,7 @@ function player(m,p,s){
  }
  blob(pos(0,.056,-.018),.096,.089,.114,hair,4,18,12,yaw);
  blob(pos(0,.008,-.059),.092,.082,.068,hair,4,16,10,yaw);
+ if(look?.longHair)blob(pos(0,-.012,-.048),.098,.11,.082,hair,4,14,8,yaw);
  for(let i=0;i<24;i++){
   const phi=2.4*i,k=.053+.025*Math.cos(i*.72);
   blob(pos(k*Math.cos(phi),.102+.026*Math.sin(i*.72),k*Math.sin(phi)-.008),.036,.036,.041,i%4?hair:hairLight,4,8,6,yaw);
@@ -2257,16 +2279,18 @@ function player(m,p,s){
   tube(pos(r*Math.cos(a)*1.02,y+.012,r*.92*Math.sin(a)-.013),
    pos(.092*Math.cos(a),y-.016,-.017+.096*Math.sin(a)),.0095,.0055,i%3?hair:hairLight,4,4);
  }
- if(!j.near){
-  const cap=0x131a29;
+ const capOn=!j.near&&(look?!!look.cap:true);
+ if(capOn){
+  const cap=look?.accent??0x131a29;
   blob(pos(0,.08,-.011),.11,.082,.129,cap,3,18,10,yaw);
   blob(pos(0,.047,.111),.106,.01,.083,cap,3,15,6,yaw);
   for(const x of [-.05,0,.05])tube(pos(x*.72,.144,-.036),pos(x*.36,.065,.091),.005,.0034,0x27334d,3,4);
   blob(pos(0,.162,-.011),.014,.008,.014,white,3,7,2,yaw);
   blob(pos(0,.098,.12),.01,.0065,.005,white,3,7,2,yaw);
  }
- tube(pos(0,.03,-.009),pos(0,.061,-.011),.11,.114,j.near?white:dark,3,20);
- blob(pos(0,.043,-.117),.022,.017,.015,j.near?teal:white,3);
+ const band=look?look.band:(j.near?white:dark);
+ if(band!=null)tube(pos(0,.03,-.009),pos(0,.061,-.011),.11,.114,band,3,20);
+ blob(pos(0,.043,-.117),.022,.017,.015,j.near?teal:(look?.accent??white),3);
  racket(m,j,sole);m.origin();
 }
 
@@ -3109,7 +3133,7 @@ function sound(){
 return {sound};})();
 modules["src/app.mjs"]=(()=>{
 const {game,step}=modules["src/core/match.mjs"];
-const {DT,levels,shots,sat,clamp}=modules["src/core/constants.mjs"];
+const {DT,shots,sat,clamp,roster}=modules["src/core/constants.mjs"];
 const {guide:aimGuide}=modules["src/core/strokes.mjs"];
 const {painter}=modules["src/art/frame.mjs"];
 const {project}=modules["src/art/projection.mjs"];
@@ -3127,8 +3151,9 @@ let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourL
 let touch=matchMedia('(pointer:coarse)').matches;
 let prefs=[0,0,0,2,0];
 const heights=[540,720,1080,1440];
-const names=[['Tiebreak','Ball machine','Smash & dive','Serve lab','Rally practice','Short set','Standard set','Tour ladder'],['Harbour · Hard','Riviera · Clay'],['Riva · Club','Mina · Pro','Kaito · Tour'],['540p','720p','1080p','1440p'],['Deuce','No-Ad']];
-const rivals=['RIVA','MINA','KAITO'];
+const names=[['Tiebreak','Ball machine','Smash & dive','Serve lab','Rally practice','Short set','Standard set','Tour ladder'],['Harbour · Hard','Riviera · Clay'],roster.map(p=>p.name),['540p','720p','1080p','1440p'],['Deuce','No-Ad']];
+const rivalName=s=>s?.profile?s.profile.name:'Rival';
+const rivalShort=s=>s?.profile?s.profile.name.split(' ').pop().toUpperCase():'RIVAL';
 const ids=['format','surface','level','resolution','rules'];
 const buttons=[...document.querySelectorAll('[data-set]')];
 const guide=[
@@ -3153,6 +3178,11 @@ function settings(){
   'First to 6 games  /  Tiebreak at 6-6',
   'Best of 3 sets  /  Beat Riva, Mina and Kaito'][prefs[0]]);
  $('play').firstChild.nodeValue=prefs[0]>0&&prefs[0]<5?'Start practice ':prefs[0]===7?'Start tour ':'Play singles ';
+ const p=roster[prefs[2]],img=$('rivalImg');
+ if(p&&img){img.onerror=()=>{img.style.opacity='0'};img.style.opacity='1';img.src='assets/players/'+p.key+'.jpg';img.alt=p.name;
+  const style={counter:'COUNTERPUNCHER',clash:'AGGRESSIVE',allcourt:'ALL-COURT'}[p.style]||p.style.toUpperCase();
+  text('rivalName',p.name);text('rivalInfo',p.country+'  ·  '+style);
+ }
 }
 function applyResolution(){if(render)render.resolution(heights[prefs[3]])}
 function matchLine(s){
@@ -3186,15 +3216,15 @@ function screen(next){
  const wonMatch=!!s&&(s.matchWinner>0||(!s.matchWinner&&s.score[0]>s.score[1]));
  const shown=!s?'':s.format==='bof3'?'Sets '+s.sets[0]+' – '+s.sets[1]+' (games '+s.score[0]+'-'+s.score[1]+')':'You '+s.score[0]+' – '+s.score[1];
  text('kicker','BREAKLINE TOUR   /   '+names[1][prefs[1]].toUpperCase());
- text('headline',info?'Controls':error?'Graphics':over?(wonMatch?'You win':rivals[s.level]+' wins'):'Paused');
+ text('headline',info?'Controls':error?'Graphics':over?(wonMatch?'You win':rivalName(s)+' wins'):'Paused');
  if(info)$('copy').innerHTML=guide.map(p=>'<p>'+p+'</p>').join('');
  else if(error)text('copy','The renderer needs WebGL 2. Open the downloaded file in Chrome or Edge with graphics acceleration enabled.');
- else text('copy',s.rallyMode?'Endless rally practice with '+rivals[s.level]+'. Longest rally '+s.best+' shots. Press a shot after a dead ball to continue immediately.':
+ else text('copy',s.rallyMode?'Endless rally practice with '+rivalName(s)+'. Longest rally '+s.best+' shots. Press a shot after a dead ball to continue immediately.':
   s.drill?s.passed+' of '+s.practice+' in'+(s.practice?' ('+Math.round(100*s.passed/s.practice)+'%)':'')+'. '+(s.serves?'Watch the toss and hit in the green.':'Prepare early and release in the green.'):
-  shown+' '+rivals[s.level]+'   ·   Longest rally '+Math.max(s.best,s.rally)+' shots. '+
+  shown+' '+rivalName(s)+'   ·   Longest rally '+Math.max(s.best,s.rally)+' shots. '+
   (over?s.report+' '+matchLine(s):matchLine(s)+' Green bars show remaining burst capacity.')+
-  (tour?' Tour match '+(tourLevel+1)+'/3.':''));
- text('resume',info||error?'Back':over?(tour?(wonMatch?(tourLevel<2?'Next rival':'Restart tour'):'Try again'):'Play again'):'Resume');show('how',!info&&!error);
+  (tour?' Tour match '+(tourLevel+1)+'/'+roster.length+'.':''));
+ text('resume',info||error?'Back':over?(tour?(wonMatch?(tourLevel<roster.length-1?'Next rival':'Restart tour'):'Try again'):'Play again'):'Resume');show('how',!info&&!error);
 }
 const bays=['night','day','crowd'].map($);
 async function start(){
@@ -3207,8 +3237,8 @@ async function start(){
    render=painter($('court'),$('fx'),bays);
   }
   const event=prefs[0],format=event===5?'short':event===6?'set':event===7?'bof3':'tiebreak';
-  const level=tour?tourLevel:prefs[2];
-  s=game(level,1729+Math.floor(Math.random()*1e6),{drill:event>=1&&event<=4?event:0,format,noAd:prefs[4]===1,court:prefs[1],manual:true});
+  const rival=tour?tourLevel:prefs[2],profile=roster[rival]||roster[0];
+  s=game(profile.level,1729+Math.floor(Math.random()*1e6),{profile,drill:event>=1&&event<=4?event:0,format,noAd:prefs[4]===1,court:prefs[1],manual:true});
   film.clear();metrics.reset();metrics.apply(render);applyResolution();render.resetView();settings();screen('play');hud(render.draw(s));
  }catch(e){console.error(e);screen('error')}
  finally{loading=false}
@@ -3280,7 +3310,7 @@ function cmd(name,j){
  else if(mode==='over'||mode==='home'){
   if(name!=='shot'||j===0){
    if(mode==='home'){tutorial=false;tour=prefs[0]===7;tourLevel=0}
-   else if(tour&&s.matchWinner===1)tourLevel=tourLevel<2?tourLevel+1:0;
+   else if(tour&&s.matchWinner===1)tourLevel=tourLevel<roster.length-1?tourLevel+1:0;
    else if(!tour)tutorial=false;
    start();
   }
@@ -3320,10 +3350,10 @@ function meter(cam){
 function hud(cam){
  const {a,b}=s,phone=touch&&pad!=='PAD',live=s.phase==='live',point=s.phase==='point';
  const fmt=s.format==='short'?'SHORT SET':s.format==='set'?'STANDARD SET':s.format==='bof3'?'BEST OF 3':'FIRST TO 7';
- text('event',s.serves?'IN  /  SERVES':s.rallyMode?(tutorial?'TUTORIAL  /  RALLY':'RALLY PRACTICE  /  ENDLESS'):s.drill?'IN COURT  /  FEEDS':levels[s.level].name.toUpperCase()+'  /  '+fmt+
+ text('event',s.serves?'IN  /  SERVES':s.rallyMode?(tutorial?'TUTORIAL  /  RALLY':'RALLY PRACTICE  /  ENDLESS'):s.drill?'IN COURT  /  FEEDS':rivalShort(s)+'  /  '+fmt+
   (s.format==='tiebreak'?'':'  ·  '+(s.format==='bof3'?'SETS '+s.sets[0]+'-'+s.sets[1]+'  ·  ':'')+(s.tie?'TB ':'')+s.pointLabel));
  text('one',s.drill?s.passed:s.score[0]);text('two',s.drill?s.practice:s.score[1]);
- text('rival',s.serves?'SERVES':s.drill?'FEEDS':rivals[s.level]);
+ text('rival',s.serves?'SERVES':s.drill?'FEEDS':rivalShort(s));
  $('dot1').classList.toggle('active',s.server===1);$('dot2').classList.toggle('active',s.server<0);
  for(const [p,key] of [[a,'bar1'],[b,'bar2']]){
   const val=sat((1-p.load)*(.62+.38*p.energy));
