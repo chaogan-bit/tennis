@@ -35,7 +35,7 @@ export function dive(p,meet){
 export function move(p,target,court=0,boost=false,remaining=2){
  if(p.dive){
   const d=p.dive;d.t+=DT;
-  const speed=(4.6+1.4*p.energy)*sat(d.t/.055)*sat(1-(d.t-.115)/.225);
+  const speed=(5.9+1.7*p.energy)*sat(d.t/.05)*sat(1-(d.t-.115)/.27);
   p.vx=d.ux*speed;p.vz=d.uz*speed;p.slide=0;p.burst=false;
   p.x=clamp(p.x+p.vx*DT,-7.1,7.1);p.z=p.side*clamp(p.z*p.side+p.vz*DT*p.side,.73,15.3);
   p.phase=d.t<.39?'Dive':'Get up';
@@ -66,7 +66,7 @@ export function move(p,target,court=0,boost=false,remaining=2){
  const want=norm(ux,uz);
  const align=pace>.35&&want>.05?clamp((ux*p.vx+uz*p.vz)/(pace*want),-1,1):1;
  const cut=align<0?mix(1,.85,sat(-align)):1;
- const acc=(braking?(23.8-11*clay):mix(19.8,11.8,sat(pace/7))*push)*(1-.38*p.load)*(.8+.2*p.energy)*traction*cut;
+ const acc=(braking?(23.8-11*clay):mix(19.8,11.8,sat(pace/7))*push*1.12)*(1-.38*p.load)*(.8+.2*p.energy)*traction*cut;
  const blend=Math.min(1,acc*DT/(norm(dx,dz)||1));
  p.ax+=(dx*blend/DT-p.ax)*.24;p.az+=(dz*blend/DT-p.az)*.24;
  p.vx+=dx*blend;p.vz+=dz*blend;

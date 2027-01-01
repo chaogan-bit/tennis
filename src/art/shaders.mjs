@@ -220,7 +220,9 @@ void main(){
   float cheer=showTime.y*smoothstep(.06,.48,phase);
   float wave=sin(time*(.55+phase*1.7)+seed)+.38*sin(time*(1.31+phase*2.2)+seed*2.9);
   float fidget=sin(time*(.31+phase*.7)+seed*4.3);
-  float clap=pow(max(0.,sin(time*(.7+phase*1.1)+seed*3.7)),10.);
+  float clapMood=fract(sin(seed*12.37)*437.19);
+  float clapGate=smoothstep(.35,.85,sin(time*(.17+phase*.13)+clapMood*19.)*.5+.5);
+  float clap=clapGate*pow(max(0.,sin(time*(3.8+phase*4.7)+clapMood*31.)),8.);
   float weight=smoothstep(.12,1.05,local.y);
   w.y+=.008*wave+.004*fidget+cheer*(.065+.05*wave)*weight;
   w.x+=.006*fidget*weight;

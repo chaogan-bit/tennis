@@ -39,7 +39,7 @@ export function player(m,p,s){
   blob(on(0,-.037,.048),.06,.032,.132,white,1,14,7,angle,pitch);
   blob(on(0,.006,-.01),.056,.06,.085,accent,3,12,7,angle,pitch);
   blob(on(0,-.009,.083),.056,.05,.09,white,3,12,7,angle,pitch);
-  blob(on(0,-.014,-.058),.056,.03,.036,sole,3,10,6,angle,pitch);
+  blob(on(0,-.014,-.058),.056,.03,.036,0x162231,3,10,6,angle,pitch);
   tube(on(sign*.052,-.008,.088),on(sign*.052,.018,.017),.011,.01,dark,3,5);
   for(let n=0;n<3;n++)tube(on(-.024,.04-n*.005,.036+n*.022),on(.024,.04-n*.005,.036+n*.022),.0032,.0032,white,0,4);
  }

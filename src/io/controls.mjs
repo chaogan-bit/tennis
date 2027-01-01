@@ -106,13 +106,12 @@ export function controls(cmd,onPress=()=>{}){
   const [mx,mz]=axes(kx+joy[0]+thumb[0],kz+joy[1]+thumb[1],0);
   const [sx,sz]=axes(joy[0]+thumb[0],joy[1]+thumb[1],0);
   const hold=holdKeys.some(k=>keys.has(k))||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
-  const aimKey=(ax||az)&&hold,aimVec=aimKey?axes(ax,az,0):null;
+  const aimKey=(ax||az||kx||kz)&&hold,aimVec=aimKey?axes(ax+kx,az+kz,0):null;
   const freeAim=override||end||drag||(rs?{x:right[0],z:0}:null);
   let x,z;
   if(freeAim){x=freeAim.x;z=freeAim.z}
   else if(hold){
    if(aimVec){x=aimVec[0];z=aimVec[1]}
-   else if((kx||kz)&&norm(sx,sz)===0){x=0;z=0}
    else{x=sx;z=sz}
   }else{x=mx;z=mz}
   if(press<0&&!was&&!freeAim&&!hold)[x,z]=axes(x,z,0);

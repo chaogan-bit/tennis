@@ -274,7 +274,7 @@ function players(s,i){
   if(!s.rallyMode)counter(s);s.plan.committed=true;
  }
  if(!human&&s.plan&&!s.drill)rescue(s,remaining);
- let v=i.independent?[i.moveX*6.84,i.moveZ*6.84]:[i.x*6.84,i.z*6.84];
+ let v=i.independent?[i.moveX*7.7,i.moveZ*7.7]:[i.x*7.7,i.z*7.7];
  if(a.shot>=0 && human&&!a.dive){
   if(a.release==null){
    if(i.hold)a.holdTime+=DT;
@@ -289,7 +289,7 @@ function players(s,i){
   if(s.manual && i.independent){
    v=[i.moveX*6.84,i.moveZ*6.84];
   }else{
-   const cap=s.manual?5.23:6.69;
+   const cap=s.manual?6.45:7.2;
    v=pursuit(a,s.meet,cap);
   }
  }else if((s.special||!s.manual&&s.level===0) && norm(i.x,i.z)<.04 && a.lock<=0){
@@ -342,7 +342,7 @@ function live(s,i){
   if(t<.126||t>.32||ball.y<.112||ball.y>1.03||x*ux+z*uz<.54)return;
   const drop=sat((t-.16)/.26),sy=.496-.217*drop*drop*(3-2*drop);
   const span=Math.hypot(x-.5*ux+.178*uz,z-.5*uz-.178*ux,ball.y-sy);
-  if(span>1.188||span<.658)return;
+  if(span>1.20||span<.658)return;
  }else{
   if(ball.y<.112 || ball.y>(p.overhead?2.76:2.57) || dz<-.57 || dz>.47)return;
   if(p.overhead&&ball.y<1.86)p.overhead=false;
