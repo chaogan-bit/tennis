@@ -195,7 +195,7 @@ footer button{padding:.83cqh 1.52cqh}
  <button data-shot="4" id="dive" hidden>DIVE</button>
  <div id="face"><button data-shot="3">Drop</button><button data-shot="1">Accuracy</button><button data-shot="2">Lob</button><button data-shot="0">Power</button><button data-shot="5">Safe</button></div></div>
 </div>
-<nav><button id="pad" data-cmd="stats">BL 8876268F</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
+<nav><button id="pad" data-cmd="stats">BL 52129AB6</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
 <aside id="cinema" hidden>
  <div class="ribbon"><span>REPLAY</span><b id="speed"></b></div>
  <section id="caption"><small id="hitter"></small><strong id="strokeName"></strong><span id="outcome"></span></section>
@@ -229,16 +229,16 @@ const levels=[
  {name:'Tour',pace:7.1,read:.134,scatter:.42,power:.97,style:'allcourt'}
 ];
 const roster=[
- {key:'djokovic',name:'Novak Djokovic',country:'Serbia',level:2,pace:6.95,read:.148,scatter:.45,power:.92,style:'counter',skin:0xd2a181,hair:0x2b201b,hairLight:0x49342a,shirt:0xf4f7f6,accent:0x17809b,shorts:0x102b47,sole:0x3b9cc4,band:0xf4f7f6,cap:false,longHair:false,beard:false,build:.98},
- {key:'nadal',name:'Rafael Nadal',country:'Spain',level:2,pace:7.05,read:.155,scatter:.48,power:.90,style:'clash',skin:0xc58a63,hair:0x2d211b,hairLight:0x4d3629,shirt:0xff6b4a,accent:0xf5f7f2,shorts:0x1e365e,sole:0xc8ff45,band:0xf5f7f2,cap:false,longHair:true,beard:false,build:1.03},
- {key:'federer',name:'Roger Federer',country:'Switzerland',level:2,pace:6.95,read:.15,scatter:.44,power:.91,style:'allcourt',skin:0xdfb192,hair:0x33231c,hairLight:0x553c2e,shirt:0xf6f8f5,accent:0xc92d3f,shorts:0xf1f4f2,sole:0xf1f4f2,band:0xf5f8f4,cap:false,longHair:false,beard:false,build:.99},
- {key:'murray',name:'Andy Murray',country:'Britain',level:1,pace:6.65,read:.18,scatter:.55,power:.84,style:'counter',skin:0xdfb69a,hair:0x4d3426,hairLight:0x724c36,shirt:0xf2f5f7,accent:0x2f6fb5,shorts:0x173f73,sole:0xc8ff45,band:null,cap:false,longHair:false,beard:true,build:.98},
- {key:'wawrinka',name:'Stan Wawrinka',country:'Switzerland',level:1,pace:6.5,read:.18,scatter:.56,power:.88,style:'clash',skin:0xd5a585,hair:0x291f1c,hairLight:0x45342b,shirt:0xf1f4f5,accent:0xd63b3b,shorts:0x1d3552,sole:0xff6239,band:0xd63b3b,cap:false,longHair:false,beard:true,build:1.04},
+ {key:'djokovic',name:'Novak Djokovic',country:'Serbia',level:2,pace:6.95,read:.148,scatter:.45,power:.92,style:'counter',skin:0xd2a181,hair:0x2b201b,hairLight:0x49342a,shirt:0xf4f7f6,accent:0x17809b,shorts:0x102b47,sole:0x3b9cc4,band:0xf4f7f6,cap:false,longHair:false,beard:true,build:.98},
+ {key:'nadal',name:'Rafael Nadal',country:'Spain',level:2,pace:7.05,read:.155,scatter:.48,power:.90,style:'clash',skin:0xc58a63,hair:0x2d211b,hairLight:0x4d3629,shirt:0xff6b4a,accent:0xf5f7f2,shorts:0x1e365e,sole:0xc8ff45,band:0xf5f7f2,cap:false,longHair:true,beard:false,sleeveless:true,build:1.03},
+ {key:'federer',name:'Roger Federer',country:'Switzerland',level:2,pace:6.95,read:.15,scatter:.44,power:.91,style:'allcourt',skin:0xdfb192,hair:0x5a3b29,hairLight:0x8a613f,shirt:0x2b86c9,accent:0x274b73,shorts:0xf1f4f2,sole:0xf1f4f2,band:0x171c24,cap:false,longHair:false,beard:false,build:.99},
+ {key:'murray',name:'Andy Murray',country:'Britain',level:1,pace:6.65,read:.18,scatter:.55,power:.84,style:'counter',skin:0xdfb69a,hair:0x4d3426,hairLight:0x724c36,shirt:0x35a85a,accent:0x4b5b68,shorts:0x173f73,sole:0xc8ff45,band:null,cap:false,longHair:false,beard:false,build:.98},
+ {key:'wawrinka',name:'Stan Wawrinka',country:'Switzerland',level:1,pace:6.5,read:.18,scatter:.56,power:.88,style:'clash',skin:0xd5a585,hair:0x6e5035,hairLight:0x9c7851,shirt:0xf1f4f5,accent:0xd63b3b,shorts:0x1d3552,sole:0xff6239,band:0xd63b3b,cap:false,longHair:false,beard:true,build:1.04},
  {key:'alcaraz',name:'Carlos Alcaraz',country:'Spain',level:2,pace:7.1,read:.14,scatter:.44,power:.93,style:'allcourt',skin:0xc9865f,hair:0x2a1e1a,hairLight:0x483327,shirt:0xf4f7f5,accent:0x17a398,shorts:0x143d45,sole:0xc8ff45,band:null,cap:false,longHair:false,beard:false,sleeveless:true,build:1.02},
- {key:'sinner',name:'Jannik Sinner',country:'Italy',level:2,pace:7.0,read:.145,scatter:.44,power:.94,style:'clash',skin:0xdfad8a,hair:0xb4532b,hairLight:0xd57944,shirt:0xf4f7f4,accent:0x2f8f5b,shorts:0x173d2d,sole:0xc8ff45,band:null,cap:true,longHair:false,beard:false,build:1.0},
+ {key:'sinner',name:'Jannik Sinner',country:'Italy',level:2,pace:7.0,read:.145,scatter:.44,power:.94,style:'clash',skin:0xdfad8a,hair:0xb4532b,hairLight:0xd57944,shirt:0xd85834,accent:0xf4f6f2,shorts:0x2c3547,sole:0xc8ff45,band:null,cap:true,capColor:0xf4f6f2,longHair:false,beard:false,build:1.0},
  {key:'medvedev',name:'Daniil Medvedev',country:'Russia',level:1,pace:6.88,read:.16,scatter:.5,power:.86,style:'counter',skin:0xddb397,hair:0x745538,hairLight:0x9a7552,shirt:0xf2f5f7,accent:0x3b6ea5,shorts:0x1c2f4a,sole:0xe8f0ff,band:null,cap:false,longHair:false,beard:true,build:1.06},
- {key:'zverev',name:'Alexander Zverev',country:'Germany',level:1,pace:7.0,read:.155,scatter:.47,power:.91,style:'clash',skin:0xd7a688,hair:0x2d221f,hairLight:0x4a3830,shirt:0xf3f6f5,accent:0x2b9a88,shorts:0x152638,sole:0xc8ff45,band:0xf3f6f5,cap:false,longHair:false,beard:false,build:1.05},
- {key:'tsitsipas',name:'Stefanos Tsitsipas',country:'Greece',level:1,pace:6.82,read:.17,scatter:.52,power:.87,style:'allcourt',skin:0xcf9a76,hair:0x2c201b,hairLight:0x4b362a,shirt:0xf3f6f7,accent:0x3f7fbf,shorts:0xf0f4f5,sole:0xc8ff45,band:0xf4f7f4,cap:false,longHair:true,beard:true,build:1.01}
+ {key:'zverev',name:'Alexander Zverev',country:'Germany',level:1,pace:7.0,read:.155,scatter:.47,power:.91,style:'clash',skin:0xd7a688,hair:0x2a221f,hairLight:0x5a4634,shirt:0xf3f6f5,accent:0x2b9a88,shorts:0x152638,sole:0xc8ff45,band:0x1b2028,cap:false,longHair:true,beard:true,build:1.05},
+ {key:'tsitsipas',name:'Stefanos Tsitsipas',country:'Greece',level:1,pace:6.82,read:.17,scatter:.52,power:.87,style:'allcourt',skin:0xcf9a76,hair:0x5a402e,hairLight:0x98734f,shirt:0xd8e1c8,accent:0x171d24,shorts:0x1b2721,sole:0xc8ff45,band:0x161b22,cap:false,longHair:true,beard:true,build:1.01}
 ];
 
 return {DT,R,HALF,BASE,BOX,clamp,sat,mix,norm,shots,levels,roster};})();
@@ -510,7 +510,7 @@ function footwork(p,pace,braking,remaining,court){
  const goal=facing*turnWeight+.37*p.hand*planting;
  p.turn+=clamp((goal-p.turn)*.16,-DT*8.6,DT*8.6);
  const cos=Math.cos(p.turn),sin=Math.sin(p.turn);
- const width=mix(.225+.056*p.split+.052*planting,.098,run*(1-planting));
+ const width=mix(.19+.045*p.split+.042*planting,.09,run*(1-planting));
  const ahead=.052+.03*run;
  let next=null,big=.16,free=true;
  for(const f of p.feet){
@@ -2125,9 +2125,9 @@ function leg(m,a,b,c,yaw,palette){
 function arm(m,chain,yaw,palette,right,axis){
  const [a,b,c]=chain,{accent,skin,shirt,white,dark,sole}=palette;
  const row=(u,w,d=1,col=skin,mat=1)=>[u<=1?mix3(a,b,u):mix3(b,c,u-1),w,w*d,col,mat];
- const sweat=right?white:dark;
- loft(m,[row(-.18,.042,1,accent,3),row(-.04,.068,1.05,accent,3),row(.16,.069,1.06,accent,3),
-  row(.4,.061,1.03,accent,3),row(.46,.059,1.06,shirt,3),row(.49,.058,1.04,shirt,3),row(.5,.059,1.05,sole,3),
+ const sweat=right?white:dark,sleeve=palette.sleeveless?skin:accent,cuff=palette.sleeveless?skin:shirt;
+ loft(m,[row(-.18,.042,1,sleeve,3),row(-.04,.068,1.05,sleeve,3),row(.16,.069,1.06,sleeve,3),
+  row(.4,.061,1.03,sleeve,3),row(.46,.059,1.06,cuff,3),row(.49,.058,1.04,cuff,3),row(.5,.059,1.05,sole,3),
   row(.52,.059,1.05,sole,3),row(.525,.05,1.03),row(.68,.046,1.03),row(.87,.038),
   row(1,.035),row(1.14,.037,1.06),row(1.29,.039,1.03),row(1.55,.032),row(1.72,.026),row(1.73,.031,1,sweat,3),
   row(1.78,.031,1,sweat,3),row(1.81,.031,1,accent,3),row(1.84,.03,1,accent,3),row(1.86,.03,1,sweat,3),
@@ -2177,7 +2177,7 @@ function player(m,p,s){
  const skin=look?.skin??(j.near?0xbe7146:0x96593b);
  const shirt=look?.shirt??(j.near?white:0xff5534),accent=look?.accent??(j.near?teal:0xff9950),shorts=look?.shorts??(j.near?dark:0x181b2b);
  const sole=look?.sole??(j.near?acid:0xff6239);
- const palette={skin,shirt,accent,shorts,white,dark,sole};
+ const palette={skin,shirt,accent,shorts,white,dark,sole,sleeveless:!!look?.sleeveless};
  const {hip,chest,head,turn,neck,hipAngle}=j;
  const {blob,tube}=m;
  for(const {start,knee,foot,sign,angle,pitch=0} of j.feet){
@@ -2281,7 +2281,7 @@ function player(m,p,s){
  }
  const capOn=!j.near&&(look?!!look.cap:true);
  if(capOn){
-  const cap=look?.accent??0x131a29;
+  const cap=look?.capColor??look?.accent??0x131a29;
   blob(pos(0,.08,-.011),.11,.082,.129,cap,3,18,10,yaw);
   blob(pos(0,.047,.111),.106,.01,.083,cap,3,15,6,yaw);
   for(const x of [-.05,0,.05])tube(pos(x*.72,.144,-.036),pos(x*.36,.065,.091),.005,.0034,0x27334d,3,4);
