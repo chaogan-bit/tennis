@@ -1,5 +1,6 @@
 import {clamp,norm} from '../core/constants.mjs';
-const buttons=['KeyZ','KeyX','KeyC','KeyV'];
+const shotKeys={Space:0,KeyZ:1,KeyQ:5,KeyE:2,KeyX:3,KeyC:4,ControlLeft:6,ControlRight:6};
+const holdKeys=['Space','KeyZ','KeyQ','KeyE','KeyX','ControlLeft','ControlRight'];
 export function axes(x,z,dead=.15){
  if(!Number.isFinite(x)||!Number.isFinite(z))return [0,0];
  const m=Math.hypot(x,z);
@@ -57,14 +58,13 @@ export function controls(cmd,onPress=()=>{}){
   return gp?.mapping==='standard'?'PAD':gp?'PAD*':'';
  }
  addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.code;
-  if(k.startsWith('Arrow')||k==='Space'||k==='Enter')e.preventDefault();
+  const k=e.code,ctrl=k==='ControlLeft'||k==='ControlRight';
+  const ctrlHeld=keys.has('ControlLeft')||keys.has('ControlRight');
+  if((e.ctrlKey||e.metaKey||e.altKey)&&!ctrl&&!ctrlHeld)return;
+  if(ctrl||ctrlHeld||k.startsWith('Arrow')||k==='Space'||k==='Enter')e.preventDefault();
   if(e.repeat)return;keys.add(k);
-  if(k==='ArrowLeft'||k==='ArrowRight')keyEdge=k==='ArrowLeft'?-1:1;
-  if(k==='ArrowDown')resetAim=true;
-  if(buttons.includes(k)||k==='Space')action(k==='Space'&&cmd('canSwing')?4:k==='Space'?0:buttons.indexOf(k));
-  else if(k==='KeyB'&&cmd('canSwing'))action(5);
+  if(k==='KeyS')resetAim=true;
+  if(shotKeys[k]!==undefined)action(shotKeys[k]);
   const map={Enter:'enter',Escape:'pause',KeyP:'pause',KeyT:'stats',KeyF:'full',KeyM:'mute',
    KeyH:'help',KeyY:'watch',KeyG:'quality',KeyU:'export',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',KeyB:'practice'};
   if(map[k])cmd(map[k]);
@@ -100,23 +100,27 @@ export function controls(cmd,onPress=()=>{}){
  tilt.onclick=()=>{faceTilt=faceTilt===0?1:faceTilt===1?-1:0;tilt.textContent=faceTilt===0?'FACE':faceTilt>0?'OPEN':'CLOSED';tilt.classList.toggle('on',!!faceTilt)};
  const down=(a,b)=>Number(keys.has(a)||keys.has(b));
  function take(){
-  const [mx,mz]=axes(down('KeyD')-down('KeyA')+joy[0]+thumb[0],down('KeyS')-down('KeyW')+joy[1]+thumb[1],0);
+  // Arrow keys move; WASD aims independently while a shot is held.
+  const ax=down('KeyD')-down('KeyA'),az=down('KeyS')-down('KeyW');
   const kx=down('ArrowRight')-down('ArrowLeft'),kz=down('ArrowDown')-down('ArrowUp');
-  const keyboardAim=(kx||kz)&&(keys.has('KeyW')||keys.has('KeyS')||keys.has('KeyA')||keys.has('KeyD'));
-  const direct=override||end||drag||(rs?{x:right[0],z:0}:null)||(keyboardAim?{x:kx,z:kz}:null);
-  let [x,z]=direct?[direct.x,direct.z]:[clamp(mx+kx,-1,1),clamp(mz+kz,-1,1)];
+  const [mx,mz]=axes(kx+joy[0]+thumb[0],kz+joy[1]+thumb[1],0);
+  const aimKey=ax||az,aimVec=aimKey?axes(ax,az,0):null;
+  const freeAim=override||end||drag||(rs?{x:right[0],z:0}:null);
+  const direct=freeAim||(aimVec?{x:aimVec[0],z:aimVec[1]}:null);
+  let [x,z]=direct?[direct.x,direct.z]:[mx,mz];
   if(press<0&&!was&&!direct)[x,z]=axes(x,z,0);
-  const hold=buttons.some(k=>keys.has(k))||keys.has('Space')||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
-  const aimStep=keyEdge||kx||(pad[14]?-1:pad[15]?1:0);
-  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!direct,
+  const hold=holdKeys.some(k=>keys.has(k))||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
+  const aimStep=ax||(pad[14]?-1:pad[15]?1:0);
+  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!freeAim||!!(kx||kz),
    face:down('BracketRight')-down('BracketLeft')||(!rs&&pad.slice(0,4).some(Boolean)?-right[1]:0)||faceTilt,
    aimStep,center:resetAim||!!pad[13],
    angle:!!pad[5]||keys.has('KeyR')||angle,boost:!!pad[4]||!!down('ShiftLeft','ShiftRight')||norm(...thumb)>.97,
-   spin:keys.has('KeyQ')?1:keys.has('KeyE')?-1:trigger||spin,
+   spin:keys.has('KeyV')?1:keys.has('KeyB')?-1:trigger||spin,
    curve:down('KeyL')-down('KeyJ')||(!rs&&pad.slice(0,4).some(Boolean)?right[0]:0)};
   if(!hold&&was){faceTilt=0;tilt.textContent='FACE';tilt.classList.remove('on');angle=false;angleEl.classList.remove('on')}
   keyEdge=0;resetAim=false;was=hold;press=-1;override=null;end=null;return v;
  }
  function diagnostic(){return 'LS '+joy.map(x=>x.toFixed(1)).join(' ')+'  RS '+right.map(x=>x.toFixed(1)).join(' ')+'  '+pad.flatMap((b,i)=>b?[i]:[]).join(',')}
- return {poll,take,clear:reset,diagnostic};
+ function direction(){return pad[15]?1:pad[14]?-1:0}
+ return {poll,take,clear:reset,diagnostic,direction};
 }

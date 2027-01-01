@@ -51,7 +51,15 @@ export function director(){
   prior=i;
   return {s,events,rate,progress:sat(time/(frames.length+22)),impact,elapsed:(time-index)/120};
  }
- return {clear,record,play,next,step,togglePause,isPaused:()=>paused,ready:()=>!!clip};
+ function scan(dir,dt){
+  if(!clip)return false;
+  paused=true;
+  const max=Math.max(0,clip.frames.length-1);
+  time=clamp(time+dir*clamp(dt,0,67)*.12*1.35,0,max);
+  prior=Math.min(max,Math.floor(time));
+  return true;
+ }
+ return {clear,record,play,next,step,scan,togglePause,isPaused:()=>paused,ready:()=>!!clip};
 }
 // Close tracking through contact, then a pull-back for the landing.
 // Rotate the view around court centre if the strike came from the far end.

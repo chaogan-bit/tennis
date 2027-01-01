@@ -174,7 +174,7 @@ function service(s,i){
  }
  if(s.phase==='ready'){
   if(user?i.press>=0:s.age>(s.rallyMode?.42:.97)){
-   if(user)s.kind=i.press===1?(i.spin>.43?1:2):i.press===2?2:0;
+   if(user)s.kind=i.press===6?1:i.press===1?(i.spin>.43?1:2):i.press===2?2:0;
    s.tossV=(5.68+(random(s)*2-1)*.10)*(.985+.025*freshness(p));
    s.phase='toss';s.age=0;p.hand=1;p.shot=0;s.events.push('toss');
   }
@@ -197,7 +197,7 @@ function service(s,i){
  }else if(t<.526)return;
  if(p.z*p.side<BASE+.005||Math.abs(p.x)>HALF+.25){fault(s,'Foot fault');return}
  const q=user?meter(t):s.rallyMode?.82+.14*random(s):.58+.405*random(s);
- const kind=user?(i.press===1?(i.spin>.43?1:2):i.press===2?2:0):s.rallyMode?0:(s.second?2:random(s)>.62?1:0);
+ const kind=user?(i.press===6?1:i.press===1?(i.spin>.43?1:2):i.press===2?2:0):s.rallyMode?0:(s.second?2:random(s)>.62?1:0);
  p.tossY=s.ball.y;
  const out=serve(p,s.box,user?s.aim:(random(s)*2-1)*(s.rallyMode?.56:.92),q,kind,()=>random(s)*2-1,s.court);
  p.tossY=null;
@@ -221,7 +221,7 @@ function startShot(s,i){
  }
  a.safe=i.press===5;
  a.precision=i.press===1;
- a.shot=a.safe?0:a.precision?(i.spin>.43?1:0):i.press;a.aimX=i.x;a.aimZ=i.z;
+ a.shot=i.press===6?1:a.safe?0:a.precision?(i.spin>.43?1:0):i.press;a.aimX=i.x;a.aimZ=i.z;
  a.overhead=!!(s.high&&s.high.t>s.age-.02&&i.press===0&&!s.ball.bounces);
  s.meet=a.overhead?s.high:s.normal||s.meet;
  a.hand=a.overhead?1:s.meet.x>=a.x?1:-1;

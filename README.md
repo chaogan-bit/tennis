@@ -14,19 +14,19 @@ Open **dist/Breakline-Tour-V4.html** in Chrome or Edge with WebGL 2 and hardware
 
 | Action | Standard gamepad | Keyboard | Touch |
 |---|---|---|---|
-| Aim before serving | D-pad or stick | Left / right arrows, down to reset | Set with left stick |
-| Toss then strike | South or east twice | Z or X twice | Power or Accuracy twice |
-| Move, then aim during a shot | Left stick | Arrows or WASD | Left thumb |
-| Power, flat serve, overhead on reachable high balls | South | Z | Power |
-| Accuracy, kick serve | East | X | Accuracy |
-| Safe return (lower risk, power and angle) | L3 during live play | B | Safe |
-| Pan / zoom camera | — | Mouse drag / wheel / double-click reset | — |
-| Replay pause / step | South, D-pad left/right | Space, Left/Right | Pause / −1 / +1 |
-| Slice or slice serve | LT + east | Q + X | Top + Accuracy |
-| Dive on a low incoming ball | Right stick click | Space | Dive |
-| Lob, drop | West, north | C, V | Lob, Drop |
+| Aim before serving | D-pad or stick | A / D, S to reset | Set with left stick |
+| Toss then strike | South or east twice | Space (flat) / Z (kick) / Ctrl (slice) twice | Power or Accuracy twice |
+| Move, then aim during a shot | Left stick | Arrows move, WASD aim | Left thumb |
+| Normal hit, flat serve, overhead smash | South | Space | Power |
+| Accuracy, kick serve | East | Z | Accuracy |
+| Safe return (lower risk, power and angle) | L3 during live play | Q | Safe |
+| Slice or slice serve | LT + east | Control | Top + Accuracy |
+| Lob, drop | West, north | E, X | Lob, Drop |
+| Dive on a low incoming ball | Right stick click | C | Dive |
 | Sprint | LB | Shift | Move stick to edge |
-| Topspin or flatter drive | LT or RT + south | Q or E + Z | Cycle Spin and use Power |
+| Topspin or flatter drive | LT or RT + south | V or B + Space | Cycle Spin and use Power |
+| Pan / zoom camera | — | Mouse drag / wheel / double-click reset | — |
+| Replay hold scan | D-pad left/right | Hold Left/Right; Space pauses | Hold −1 / +1 |
 | Short angle | RB | R | Angle for next shot |
 | Sidespin on face shot | Right stick horizontal | J or L | Slice carries sidespin |
 | Racket face while holding Power or Accuracy | Right stick up opens, down closes | ] opens, [ closes | Tap Face to cycle before a shot |

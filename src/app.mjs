@@ -14,7 +14,7 @@ function show(id,b){if($(id).hidden===Boolean(b))$(id).hidden=!b}
 const film=director(),metrics=monitor();let exitMode='play';
 const audio=sound(),build=$('pad').textContent;
 let mode='home',prior='home',s=null,render=null,loading=false,clock=0,debt=0,stamp=0,pad='',focus=0;
-let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourLevel=0;
+let pressedAt=null,tutorial=false,tutorialStep=0,tutorialHits=0,tour=false,tourLevel=0,replayDir=0;
 let touch=matchMedia('(pointer:coarse)').matches;
 let prefs=[0,0,0,2,0];
 const heights=[540,720,1080,1440];
@@ -24,12 +24,12 @@ const rivalShort=s=>s?.profile?s.profile.name.split(' ').pop().toUpperCase():'RI
 const ids=['format','surface','level','resolution','rules'];
 const buttons=[...document.querySelectorAll('[data-set]')];
 const guide=[
- '<b>Serve</b> · Tap ← / → or the D-pad to set aim. Down resets it. Tap to toss, then tap in green. Power hits flat. Accuracy hits a safer kick.',
- '<b>Rallies</b> · Move with WASD or left stick. Hold Power (Z / south) or Accuracy (X / east), aim, then release in green. B / L3 (or touch Safe) is a lower-risk, lower-power safe return. Up for depth, down for short. Release in green to time the shot. Shift / LB sprints.',
- '<b>Placement</b> · The inner and outer rings show 50% and 90% of target samples. Green is tight, amber is risky. Dashed cyan estimates the incoming bounce.',
- '<b>Spin</b> · Q / LT plus Power adds topspin. With Accuracy it slices. E / RT flattens. R / RB angles. C / west lobs, V / north drops. Drag on touch to aim.',
- '<b>Specials</b> · Load Power under a lob for a smash. Press Space / R3 just before a low ball escapes. A dive costs stamina and leaves you grounded.',
- '<b>Racket face</b> · During a shot use [ / ] or right stick down / up to close or open. Tap Face on touch. Y or D-pad up after a point replays it. In replay Space pauses and ← / → step. Mouse drag pans, wheel zooms, double-click resets.'
+ '<b>Serve</b> · A/D aim, S reset. Space toss, tap in green. Space flat, Z kick, Control slice.',
+ '<b>Rallies</b> · Arrows move, WASD aim. Hold Space normal, Z accuracy, Control slice, Q safe, E lob, X drop. Release in green. Shift sprints.',
+ '<b>Placement</b> · Rings show 50% / 90% target spread. Green tight, amber risky. Dashed cyan = bounce estimate.',
+ '<b>Modifiers</b> · V topspin, B flat, R angle, C/R3 dive. Touch: Spin, Face, drag.',
+ '<b>Specials</b> · Space under lob smashes. C/R3 saves a low wide ball. Dives cost stamina.',
+ '<b>Replay / camera</b> · Y replays. Space pauses; hold ←/→ scans. [ ] tilt face. Mouse drag/wheel/zoom; double-click resets.'
 ];
 function settings(){
  for(let i=0;i<buttons.length;i++){
@@ -64,7 +64,7 @@ function matchLine(s){
  return ' Aces '+aces+' · Winners '+winners+' · Errors '+errors+' · Double faults '+df+'.';
 }
 function screen(next){
- mode=next;pressedAt=null;input.clear();debt=0;clock=0;
+ mode=next;pressedAt=null;input.clear();debt=0;clock=0;if(next!=='replay')replayDir=0;
  $('stage').dataset.mode=mode;
  show('home',mode==='home'||(mode==='help'&&prior==='home'));
  show('cinema',mode==='replay');show('hud',mode==='play');show('pause',mode==='play');
@@ -115,9 +115,17 @@ function rewind(){
  exitMode=mode;screen('replay');
 }
 function leaveReplay(){
- screen(exitMode);
+ replayDir=0;screen(exitMode);
  const cam=render.draw(s);if(mode==='play')hud(cam);
 }
+addEventListener('keydown',e=>{
+ if(mode!=='replay')return;
+ if(e.code==='ArrowLeft')replayDir=-1;else if(e.code==='ArrowRight')replayDir=1;
+});
+addEventListener('keyup',e=>{
+ if(e.code==='ArrowLeft'&&replayDir<0)replayDir=0;
+ else if(e.code==='ArrowRight'&&replayDir>0)replayDir=0;
+});
 function cmd(name,j){
  if(mode==='replay'){
   if(name==='rpause'||name==='shot'){film.togglePause();return true}
@@ -187,10 +195,15 @@ function cmd(name,j){
 const input=controls(cmd,()=>{pressedAt=performance.now()});
 for(const b of buttons)b.onclick=e=>{focus=Number(b.dataset.set);cmd(e.clientX>b.getBoundingClientRect().right-54&&e.clientX<b.getBoundingClientRect().right-26?'left':'right');b.blur()};
 for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>{cmd(b.dataset.cmd);b.blur()};
+for(const b of document.querySelectorAll('[data-cmd="rstepback"],[data-cmd="rstepfwd"]')){
+ const dir=b.dataset.cmd==='rstepback'?-1:1,stop=()=>{if(replayDir===dir)replayDir=0};
+ b.addEventListener('pointerdown',()=>{if(mode==='replay')replayDir=dir});
+ b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);
+}
 addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';audio.wake()},{capture:true});
 addEventListener('keydown',()=>{touch=false;audio.wake()},{capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')screen('paused')});
-addEventListener('blur',()=>{if(mode==='play')screen('paused')});
+addEventListener('blur',()=>{replayDir=0;if(mode==='play')screen('paused')});
 let resizeTimer=0;
 addEventListener('resize',()=>{
  clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(render&&s){render.resize();render.draw(s)}},100);
@@ -227,23 +240,23 @@ function hud(cam){
   $(key).style.transform='scaleX('+val.toFixed(3)+')';
   $(key).style.background=val<.48?'#ffac54':'#5deace';
  }
- const power=pad?'South':phone?'Power':'Z',accuracy=pad?'East':phone?'Accuracy':'X',save=pad?'R3':phone?'Dive':'Space';
+ const power=pad?'South':phone?'Power':'Space',accuracy=pad?'East':phone?'Accuracy':'Z',save=pad?'R3':phone?'Dive':'C';
  const serving=s.server===1&&(s.phase==='ready'||s.phase==='toss');
  let prompt='';
- if(s.phase==='ready')prompt=s.serves||!s.drill?s.server===1?(phone?'Stick to aim':'← →  Set aim')+'   /   '+power+' or '+accuracy+' to toss':'Riva serves':
+ if(s.phase==='ready')prompt=s.serves||!s.drill?s.server===1?(phone?'Stick to aim':'A / D  Set aim')+'   /   '+power+' or '+accuracy+' to toss':'Serve':
   s.special?(s.practice%2?'Move wide  ·  '+save+' to dive':'Hold '+power+' under the lob'):'Prepare early  ·  Release in green';
  if(s.phase==='toss')prompt=s.server===1?power+'  Flat   /   '+accuracy+'  Kick   ·   Hit in green':'Get ready';
  if(live&&s.receiver===1){
   if(a.dive)prompt=a.dive.t<.34?'Dive':'Recovering';
   else if(s.special&&s.practice%2)prompt=s.meet.t-s.age>.34?'Track the wide ball':save+'   /   Dive now';
   else if(s.high&&s.high.t>s.age&&!a.overhead)prompt=power+'   /   Overhead smash';
-  else if(a.shot>=0&&a.release==null)prompt='Aim  ·  Release in green';
-  else if(a.shot<0&&(s.points<2||s.drill))prompt=phone?'Hold a shot and drag to aim':power+'  Power   /   '+accuracy+'  Accuracy';
+  else if(a.shot>=0&&a.release==null)prompt='Aim with WASD  ·  Release in green';
+  else if(a.shot<0&&(s.points<2||s.drill))prompt=phone?'Hold a shot and drag to aim':power+' Normal  /  '+accuracy+' Accuracy  /  Q Safe  /  Ctrl Slice';
  }
  if(tutorial){
-  const tips=['TUTORIAL · Riva serves first. Move with WASD or left stick.',
-   'TUTORIAL · Hold Power ('+power+') or Safe ('+(pad?'L3':phone?'Safe':'B')+') and release in green.',
-   'TUTORIAL · Aim while holding. Safe is slower with less angle and fewer errors.',
+  const tips=['TUTORIAL · Move with arrow keys or left stick. Aim with WASD.',
+   'TUTORIAL · Hold '+power+' for a normal hit or Q for Safe, then release in green.',
+   'TUTORIAL · Ctrl slices, Z adds accuracy, E lobs, X drops.',
    'TUTORIAL · Shift / LB sprints. '+save+' dives. Y or D-pad up replays.'];
   prompt=tutorialStep<3?tips[tutorialStep]:'TUTORIAL · '+tips[3];
  }
@@ -268,7 +281,7 @@ function hud(cam){
  if(feedback){text('feedback',read.tag+'  ·  '+(read.strike&&read.strike!=='Sweet spot'?read.strike:read.msg)+'   /   '+read.power+'% power   /   '+read.speed+' km/h');$('feedback').style.color=read.q>.71?'#6af6d4':'#ffc97a'}
  $('point').classList.toggle('beside',!!s.review&&s.tick-s.review.tick<234);show('point',point);show('quick',point&&film.ready());
  if(point){
-  text('winner',s.reason==='Let'?'Let':s.rallyMode?'Rally ended':s.drill?s.winner===1?'In':'Miss':s.winner===1?'Your point':s.winner===-1?'Riva scores':s.reason);
+  text('winner',s.reason==='Let'?'Let':s.rallyMode?'Rally ended':s.drill?s.winner===1?'In':'Miss':s.winner===1?'Your point':s.winner===-1?rivalName(s)+' scores':s.reason);
   text('quick',phone?'▶  Replay':pad?'↑  Replay':'Y   /   Replay');
   text('why',s.winner?s.reason+'   ·   '+count:s.reason==='Let'?'Replay serve':'Second serve');
  }
@@ -278,7 +291,9 @@ function frame(now){
  pad=input.poll();
  const elapsed=clock?Math.max(0,now-clock):0;clock=now;
  if(mode==='replay'){
-  const clip=film.next(elapsed);
+  const dir=replayDir||input.direction?.()||0;
+  let clip;
+  if(dir){film.scan(dir,elapsed);clip=film.next(0)}else clip=film.next(elapsed);
   if(!clip)leaveReplay();
   else{
    render.draw(clip.s,clip);
