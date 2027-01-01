@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#051125"><title>Breakline Tour V4 · Riviera Series</title>
+<link rel="stylesheet" href="style.css"></head>
+<body><main id="stage" data-mode="home">
+<canvas id="court" aria-label="Tennis, you are the near player."></canvas><canvas id="fx"></canvas>
+<img hidden id="night" src="assets/night.webp" alt=""><img hidden id="day" src="assets/riviera.webp" alt=""><img hidden id="crowd" src="assets/crowd.webp" alt="">
+<div id="home">
+ <div id="poster"></div>
+ <div class="brand"><i></i> BREAKLINE <span>TOUR</span><b id="version">04</b></div>
+ <section id="intro">
+  <h1>RIVIERA<br><em>SERIES</em></h1>
+  <div class="menu">
+   <button data-set="0"><small>EVENT</small><b id="format">Tiebreak</b><span>‹　›</span></button>
+   <button data-set="1"><small>COURT</small><b id="surface">Harbour · Hard</b><span>‹　›</span></button>
+   <button data-set="2"><small>RIVAL</small><b id="level">Club</b><span>‹　›</span></button>
+   <button data-set="3"><small>RESOLUTION</small><b id="resolution">1080p</b><span>‹　›</span></button>
+   <button data-set="4"><small>RULES</small><b id="rules">Deuce</b><span>‹　›</span></button>
+  </div>
+  <button id="play" class="primary" data-cmd="play">Play singles <b>→</b></button>
+  <div class="helpRow"><button data-cmd="help" class="help"><span>?</span> Controls</button><button data-cmd="tutorial" class="help"><span>▶</span> Tutorial</button></div>
+ </section>
+ <div class="cue" id="cue"></div>
+</div>
+<div id="hud" hidden>
+ <aside id="board">
+  <div class="meta" id="event">TIEBREAK</div>
+  <div class="row"><i id="dot1"></i> YOU <b id="one">0</b><span class="energy"><i id="bar1"></i></span></div>
+  <div class="row"><i id="dot2"></i><span id="rival">RIVA</span><b id="two">0</b><span class="energy"><i id="bar2"></i></span></div>
+ </aside>
+ <div id="effort"><span id="condition"></span><b id="fuel"></b></div><i id="aimLock" hidden></i>
+ <div id="hit"></div>
+ <div id="feedback"></div>
+ <div id="point" hidden><strong id="winner"></strong><small id="why"></small></div>
+ <div id="release" hidden><div id="when">RELEASE</div><div class="timing"><b></b><i id="pin"></i></div><div class="power"><b id="load"></b></div></div>
+ <button id="quick" hidden data-cmd="watch">▶ Replay</button><div id="hint"></div>
+ <div id="touch" hidden><div id="stick"><div id="nub"></div></div>
+ <button id="tilt">FACE</button><button id="curve">SPIN</button><button id="angle">ANGLE</button>
+ <button data-shot="4" id="dive" hidden>DIVE</button>
+ <div id="face"><button data-shot="3">Drop</button><button data-shot="1">Accuracy</button><button data-shot="2">Lob</button><button data-shot="0">Power</button><button data-shot="5">Safe</button></div></div>
+</div>
+<nav><button id="pad" data-cmd="stats">BUILD 01</button><button id="sound" data-cmd="mute" aria-label="Toggle audio"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg></button><button id="full" aria-label="Fullscreen" data-cmd="full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button><button id="pause" data-cmd="pause" hidden>Ⅱ</button></nav>
+<aside id="cinema" hidden>
+ <div class="ribbon"><span>REPLAY</span><b id="speed"></b></div>
+ <section id="caption"><small id="hitter"></small><strong id="strokeName"></strong><span id="outcome"></span></section>
+ <div class="rcontrols"><button data-cmd="rstepback">◀ −1</button><button id="rpause" data-cmd="rpause">Pause</button><button data-cmd="rstepfwd">+1 ▶</button></div>
+ <button class="skip" data-cmd="watch">Skip  ›</button>
+ <i id="progress"></i>
+</aside>
+<output id="stats" hidden></output>
+<div id="modal" hidden><article><small id="kicker"></small><h2 id="headline"></h2><div id="copy"></div>
+<section id="devices" hidden><button id="watch" data-cmd="watch">Replay · Y</button><button id="quality" data-cmd="quality">Auto</button><button id="res" data-cmd="resolution">1080p · AA</button><button data-cmd="export">Save stats</button></section>
+<div id="workload"></div>
+<button class="primary" id="resume" data-cmd="enter">Resume</button>
+<footer><button id="how" data-cmd="help">Controls</button><button data-cmd="home">Main menu</button></footer></article></div>
+<div id="rotate">↻ &nbsp; Rotate to landscape to play</div>
+</main><script type="module" src="src/app.mjs"></script></body></html>

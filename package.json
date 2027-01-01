@@ -1,0 +1,5 @@
+{
+ "name":"breakline-tour","version":"0.4.0","private":true,"type":"module",
+ "engines":{"node":">=22.14"},
+ "scripts":{"start":"node tools/serve.mjs","thor":"node tools/serve.mjs --thor","build":"node tools/bundle.mjs","test":"node tools/check.mjs && node test/audit.mjs && node test/contact.mjs && node test/v4.mjs"}
+}
