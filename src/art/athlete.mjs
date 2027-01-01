@@ -35,13 +35,13 @@ export function player(m,p,s){
   const calf=t=>mix3(knee,foot,t),thigh=t=>mix3(start,knee,t);
   leg(m,start,knee,foot,hipAngle,palette);
   tube(add(start,spin([sign*.102,0,0],hipAngle)),add(thigh(.63),spin([sign*.116,0,0],hipAngle)),.011,.008,accent,3,6);
-  blob(on(0,-.057,.064),.078,.027,.162,0x192942,1,14,6,angle,pitch);
-  blob(on(0,-.037,.061),.079,.035,.166,white,1,14,7,angle,pitch);
-  blob(on(0,.006,-.012),.074,.071,.107,accent,3,12,7,angle,pitch);
-  blob(on(0,-.009,.104),.074,.058,.114,white,3,12,7,angle,pitch);
-  blob(on(0,-.014,-.074),.074,.035,.045,sole,3,10,6,angle,pitch);
-  tube(on(sign*.067,-.01,.111),on(sign*.067,.024,.021),.014,.013,dark,3,5);
-  for(let n=0;n<3;n++)tube(on(-.03,.05-n*.006,.046+n*.027),on(.03,.05-n*.006,.046+n*.027),.004,.004,white,0,4);
+  blob(on(0,-.057,.05),.058,.026,.128,0x192942,1,14,6,angle,pitch);
+  blob(on(0,-.037,.048),.06,.032,.132,white,1,14,7,angle,pitch);
+  blob(on(0,.006,-.01),.056,.06,.085,accent,3,12,7,angle,pitch);
+  blob(on(0,-.009,.083),.056,.05,.09,white,3,12,7,angle,pitch);
+  blob(on(0,-.014,-.058),.056,.03,.036,sole,3,10,6,angle,pitch);
+  tube(on(sign*.052,-.008,.088),on(sign*.052,.018,.017),.011,.01,dark,3,5);
+  for(let n=0;n<3;n++)tube(on(-.024,.04-n*.005,.036+n*.022),on(.024,.04-n*.005,.036+n*.022),.0032,.0032,white,0,4);
  }
  const at=t=>mix3(hip,chest,t);
  m.garment([[at(-.315),.148,.103,hipAngle,shorts,3],[at(-.18),.174,.121,hipAngle,shorts,3],

@@ -50,7 +50,7 @@ export function evaluate(p,b,profile,manual=false){
  const precision=!!p.precision,safe=!!p.safe;
  const flat=p.spin<-.45&&shot===0,heavy=p.spin>.43&&shot===0;
  const {x,z}=target(p);
- const risk=((cpu?.10+profile.scatter*.25:.173)+1.32*(1-q)**1.32+
+ const risk=((cpu?.10+profile.scatter*.25:.158)+1.32*(1-q)**1.32+
   (flat?.125:heavy?-.028:0)+(p.angle?.102:0)+.31*p.load+.14*(1-p.energy))*(safe?.58:1)*(1+1.35*stretch);
  const sigma=p.dive?.77:Math.max(.107,risk*(precision?.55:1)*(smash?1.13:1));
  const zone=spread(x,z,sigma,p.dive?1.12:1.43);
@@ -80,7 +80,7 @@ export function stroke(p,b,rand,profile,court=0,manual=false){
  const {x,z}=sample(zone,rand);
  const dist=norm(x-b.x,z-b.z);
  let pace=smash?30+13.8*power:drop?7.05+.44*dist:lob?8+dist*.307:slice?17+7.2*power:
-  volley?15.6+8.5*power:20.8+(flat?17.3:heavy?10.9:14.1)*power;
+  volley?15.6+8.5*power:21.2+(flat?18.6:heavy?11.6:15.4)*power;
  if(!smash&&!lob&&!drop)pace*=clamp(.47+dist/32,.58,1);
  if(precision&&!lob&&!drop)pace*=.865;
  if(p.dive)pace=15.2;

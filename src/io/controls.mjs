@@ -100,18 +100,24 @@ export function controls(cmd,onPress=()=>{}){
  tilt.onclick=()=>{faceTilt=faceTilt===0?1:faceTilt===1?-1:0;tilt.textContent=faceTilt===0?'FACE':faceTilt>0?'OPEN':'CLOSED';tilt.classList.toggle('on',!!faceTilt)};
  const down=(a,b)=>Number(keys.has(a)||keys.has(b));
  function take(){
-  // Arrow keys move; WASD aims independently while a shot is held.
+  // Arrow keys move; WASD aims while a shot is held. Arrows stay planted once charging starts.
   const ax=down('KeyD')-down('KeyA'),az=down('KeyS')-down('KeyW');
   const kx=down('ArrowRight')-down('ArrowLeft'),kz=down('ArrowDown')-down('ArrowUp');
   const [mx,mz]=axes(kx+joy[0]+thumb[0],kz+joy[1]+thumb[1],0);
-  const aimKey=ax||az,aimVec=aimKey?axes(ax,az,0):null;
-  const freeAim=override||end||drag||(rs?{x:right[0],z:0}:null);
-  const direct=freeAim||(aimVec?{x:aimVec[0],z:aimVec[1]}:null);
-  let [x,z]=direct?[direct.x,direct.z]:[mx,mz];
-  if(press<0&&!was&&!direct)[x,z]=axes(x,z,0);
+  const [sx,sz]=axes(joy[0]+thumb[0],joy[1]+thumb[1],0);
   const hold=holdKeys.some(k=>keys.has(k))||touch.size>0||pad.slice(0,4).some(Boolean)||rs;
+  const aimKey=(ax||az)&&hold,aimVec=aimKey?axes(ax,az,0):null;
+  const freeAim=override||end||drag||(rs?{x:right[0],z:0}:null);
+  let x,z;
+  if(freeAim){x=freeAim.x;z=freeAim.z}
+  else if(hold){
+   if(aimVec){x=aimVec[0];z=aimVec[1]}
+   else if((kx||kz)&&norm(sx,sz)===0){x=0;z=0}
+   else{x=sx;z=sz}
+  }else{x=mx;z=mz}
+  if(press<0&&!was&&!freeAim&&!hold)[x,z]=axes(x,z,0);
   const aimStep=ax||(pad[14]?-1:pad[15]?1:0);
-  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!freeAim||!!(kx||kz),
+  const v={x,z,press,hold,up:!hold&&was,moveX:mx,moveZ:mz,independent:!!freeAim,
    face:down('BracketRight')-down('BracketLeft')||(!rs&&pad.slice(0,4).some(Boolean)?-right[1]:0)||faceTilt,
    aimStep,center:resetAim||!!pad[13],
    angle:!!pad[5]||keys.has('KeyR')||angle,boost:!!pad[4]||!!down('ShiftLeft','ShiftRight')||norm(...thumb)>.97,
